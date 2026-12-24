@@ -4,7 +4,7 @@
   "description": "WorkBids Pro - Public construction bid platform with Supabase auth and Stripe payments",
   "private": true,
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   },
   "scripts": {
     "dev": "npm run setup:env && node scripts/local-dev-server.js",
