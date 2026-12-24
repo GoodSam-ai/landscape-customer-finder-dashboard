@@ -1,7 +1,18 @@
 {
   "version": 2,
-  "public": true,
   "routes": [
+    {
+      "src": "^/(?:demo/dashboard/?|dashboard-demo\\.html)$",
+      "dest": "/dashboard-demo.html",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "X-Frame-Options": "DENY",
+        "Content-Security-Policy": "frame-ancestors 'none'",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()"
+      }
+    },
     {
       "src": "/api/(.*)",
       "methods": ["OPTIONS"],

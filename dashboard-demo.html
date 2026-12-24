@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6kF7Usj03PLZm1zlUEXpnZigaXoid8e4NGfmDN0NyF4='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Interactive WorkBids Pro dashboard demo. All projects, organizations, dates, and amounts are synthetic. Changes last only in this tab until reload.">
+  <title>Dashboard Demo | WorkBids Pro</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230074c5'/%3E%3Ctext x='5' y='23' fill='white' font-size='22'%3EW%3C/text%3E%3C/svg%3E">
+  <style>
+    :root { color-scheme: light; --brand: #0074c5; --brand-light: #f0f7ff; --ink: #0f172a; --muted: #475569; --border: #e2e8f0; --surface: #fff; --bg: #f8fafc; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 Inter, system-ui, -apple-system, sans-serif; }
+    button, input, select { font: inherit; }
+    button, .button { min-height: 44px; padding: 10px 16px; border: 1px solid #cbd5e1; border-radius: 9px; background: white; color: var(--ink); font-weight: 600; cursor: pointer; text-decoration: none; }
+    button:hover, .button:hover { background: #f1f5f9; }
+    button:disabled { cursor: default; opacity: .65; }
+    :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+    .primary { background: var(--brand); color: white; border-color: var(--brand); }
+    .primary:hover { background: #015da0; }
+    a { color: var(--brand); }
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -.04em; line-height: 1.2; }
+    h2 { font-size: 1.1rem; }
+    h3 { font-size: 1rem; }
+    small, .muted { color: var(--muted); }
+    .skip { position: absolute; left: 16px; top: -100px; z-index: 10; background: white; padding: 12px; }
+    .skip:focus { top: 8px; }
+    .topbar { background: white; border-bottom: 1px solid var(--border); }
+    .topbar-inner, main { max-width: 1280px; margin: auto; padding: 22px 28px; }
+    .topbar-inner, .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 800; }
+    .logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: white; background: linear-gradient(135deg, #0c93e7, #015da0); }
+    nav { display: flex; gap: 24px; flex-wrap: wrap; }
+    nav a { font-weight: 600; text-decoration: none; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 20px; background: var(--brand-light); color: #015da0; font-size: .75rem; font-weight: 700; }
+    .notice { padding: 14px 18px; border: 1px solid #bae0fd; background: var(--brand-light); border-radius: 12px; color: #0b436e; margin-bottom: 28px; }
+    .intro { margin-bottom: 24px; }
+    .intro p { margin-top: 8px; color: var(--muted); }
+    .eyebrow { font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; color: #015da0; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 1px 2px #0f172a05; padding: 22px; min-width: 0; }
+    .stat-label { color: var(--muted); font-size: .85rem; font-weight: 600; }
+    .stat-value { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; letter-spacing: -.04em; margin: 8px 0; overflow-wrap: anywhere; }
+    .grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 24px; align-items: start; }
+    .stack { display: grid; gap: 24px; }
+    .section-head { margin-bottom: 18px; }
+    .filters { display: grid; grid-template-columns: minmax(130px, 1.5fr) 1fr 1fr; gap: 12px; margin: 20px 0 12px; }
+    label { display: block; font-size: .8rem; font-weight: 600; color: var(--muted); }
+    input, select { width: 100%; min-height: 44px; padding: 10px; background: white; color: var(--ink); border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 6px; }
+    input[type="search"] { min-width: 0; }
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: .85rem; }
+    caption { text-align: left; color: var(--muted); padding-bottom: 12px; }
+    th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--bg); }
+    th, td { padding: 14px 10px; border-bottom: 1px solid var(--border); }
+    td:not(:first-child) { white-space: nowrap; }
+    td small { display: block; }
+    .project-button { padding: 0; border: 0; background: transparent; color: #015da0; text-align: left; min-width: 150px; }
+    .project-button:hover { background: transparent; text-decoration: underline; }
+    .status { border-radius: 20px; padding: 4px 9px; font-size: .75rem; font-weight: 600; background: #f1f5f9; color: #334155; }
+    .status-pricing { background: #fffbeb; color: #92400e; }
+    .status-submitted { background: #e0effe; color: #015da0; }
+    .status-awarded { background: #ecfdf5; color: #047857; }
+    .status-declined { background: #fff1f2; color: #be123c; }
+    .empty { padding: 28px 12px; text-align: center; color: var(--muted); }
+    .pipeline-item + .pipeline-item { margin-top: 15px; }
+    .pipeline-item .row { font-size: .8rem; gap: 8px; }
+    meter { display: block; width: 100%; height: 14px; margin-top: 5px; accent-color: var(--brand); }
+    .dark { background: linear-gradient(135deg, #0f172a, #072b49); color: white; border-color: #172033; }
+    .dark p { color: #cbd5e1; margin: 10px 0 18px; }
+    .dark .badge { color: #a7f3d0; background: #ffffff14; margin-bottom: 12px; }
+    .activity { list-style: none; padding: 0; margin: 0; }
+    .activity li { padding: 12px 0; border-bottom: 1px solid var(--border); font-size: .85rem; }
+    .activity li:last-child { border: 0; padding-bottom: 0; }
+    .activity small { display: block; margin-top: 4px; }
+    .footnote { font-size: .8rem; margin-top: 18px; color: var(--muted); }
+    .feedback { min-height: 24px; margin-top: 16px; color: #015da0; }
+    dialog { width: min(540px, calc(100% - 32px)); max-height: calc(100dvh - 32px); overflow: auto; border: 1px solid var(--border); border-radius: 16px; padding: 24px; color: var(--ink); }
+    dialog::backdrop { background: #0f172a99; }
+    dialog h2 { font-size: 1.3rem; }
+    dialog p { margin: 12px 0; }
+    dialog label { margin-top: 16px; }
+    dialog .actions { margin-top: 24px; justify-content: flex-end; }
+    .error { color: #be123c; }
+    noscript p { margin: 20px; padding: 20px; background: #fffbeb; color: #92400e; }
+    [hidden] { display: none !important; }
+    @media (max-width: 1050px) { .grid { grid-template-columns: 1fr; } .stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stack .card:last-child { grid-column: 1 / -1; } }
+    @media (max-width: 650px) { .topbar-inner, main { padding: 18px 16px; } nav { gap: 16px; } .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .card { padding: 16px; } .filters, .stack { grid-template-columns: 1fr; } .intro { align-items: flex-start; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to dashboard</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><span class="logo" aria-hidden="true">W</span> WorkBids Pro <span class="badge">DEMO</span></div>
+      <nav aria-label="Demo sections"><a href="#bid-board">Bid board</a><a href="#pipeline">Pipeline</a><a href="#activity">Activity</a></nav>
+      <span class="muted">Sample contractor workspace</span>
+    </div>
+  </header>
+  <noscript><p>This interactive demo requires JavaScript. All content is synthetic; no account or connection is needed.</p></noscript>
+  <main id="main" tabindex="-1">
+    <div class="notice"><strong>Interactive demo · Synthetic data only.</strong> Every project, organization, date, and amount is fictional. Changes stay in this tab and reset on reload. Nothing is submitted or sent. Use sample information only.</div>
+    <div class="intro row">
+      <div><div class="eyebrow">Your next bid, in focus</div><h1>Dashboard demo</h1><p>A sample week for a small construction team. Snapshot: January 12, 2027.</p></div>
+      <div class="actions"><button id="reset" type="button">Reset demo</button><button id="new-bid" class="primary" type="button">+ Add sample bid</button></div>
+    </div>
+    <section class="stats" aria-label="Synthetic portfolio totals">
+      <div class="card"><p class="stat-label">Active bids</p><p id="active-count" class="stat-value">—</p><small>Draft, pricing, and submitted</small></div>
+      <div class="card"><p class="stat-label">Open pipeline</p><p id="pipeline-value" class="stat-value">—</p><small>Value of all active sample bids</small></div>
+      <div class="card"><p class="stat-label">Awarded value</p><p id="awarded-value" class="stat-value">—</p><small>Synthetic awards, not revenue</small></div>
+      <div class="card"><p class="stat-label">Win rate</p><p id="win-rate" class="stat-value">—</p><small>Awarded ÷ decided sample bids</small></div>
+    </section>
+    <div class="grid">
+      <section class="card" id="bid-board" aria-labelledby="board-title">
+        <div class="row section-head"><div><h2 id="board-title">Your bid board</h2><p class="muted">Open a sample project to adjust its amount or stage.</p></div><span class="badge">SYNTHETIC</span></div>
+        <div class="filters">
+          <label for="search">Search sample projects<input id="search" type="search" maxlength="100" autocomplete="off" placeholder="Project or organization"></label>
+          <label for="stage-filter">Stage<select id="stage-filter"><option value="all">All stages</option><option value="draft">Draft</option><option value="pricing">Pricing</option><option value="submitted">Submitted (sample)</option><option value="awarded">Awarded (sample)</option><option value="declined">Declined (sample)</option></select></label>
+          <label for="sort">Sort by<select id="sort"><option value="due">Due date: earliest</option><option value="amount">Value: highest</option><option value="name">Project: A–Z</option></select></label>
+        </div>
+        <div class="row"><small id="result-count" role="status"></small><button id="clear-filters" type="button">Clear filters</button></div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Scrollable sample bid table">
+          <table><caption>Fictional construction bids · All amounts in USD</caption><thead><tr><th scope="col">Project / organization</th><th scope="col">Bid value</th><th scope="col">Stage</th><th scope="col">Due</th></tr></thead><tbody id="bid-rows"></tbody></table>
+        </div>
+        <p class="footnote">Portfolio totals and pipeline include all sample bids, regardless of table filters. Dates use the fixed demo snapshot.</p>
+      </section>
+      <aside class="stack" aria-label="Sample portfolio insights">
+        <section class="card dark"><span class="badge">DEMO PRIORITY</span><h2 id="due-summary">Upcoming sample deadlines</h2><p>Review scope and pricing before the next deadline. Try moving a sample bid from Draft to Pricing.</p><button id="review-drafts" type="button">Review draft bids</button></section>
+        <section class="card" id="pipeline" aria-labelledby="pipeline-title"><div class="section-head"><h2 id="pipeline-title">Pipeline by stage</h2><p class="muted">Share of total synthetic bid value</p></div><div id="pipeline-bars"></div></section>
+        <section class="card" id="activity" aria-labelledby="activity-title"><div class="section-head"><h2 id="activity-title">Demo activity</h2><p class="muted">Sample history and changes in this tab</p></div><ul id="activity-list" class="activity"></ul></section>
+      </aside>
+    </div>
+    <p id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+    <footer class="footnote">WorkBids Pro dashboard demo · No sign-in, connected accounts, payments, or messaging. Reload or reset to restore the sample workspace.</footer>
+  </main>
+  <dialog id="bid-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+    <form id="bid-form" method="dialog" autocomplete="off">
+      <span class="badge">SYNTHETIC BID</span>
+      <h2 id="dialog-title">Add a sample bid</h2>
+      <p id="dialog-description" class="muted">Explore with fictional projects. Changes last only in this tab until reload; changing a stage sends nothing.</p>
+      <label id="project-field" for="sample-project">Sample project<select id="sample-project"></select></label>
+      <p id="project-detail"></p>
+      <label for="bid-amount">Sample amount (USD)<input id="bid-amount" type="number" min="1" max="10000000" step="1" required></label>
+      <label for="bid-stage">Sample stage<select id="bid-stage"><option value="draft">Draft</option><option value="pricing">Pricing</option><option value="submitted">Submitted (sample only)</option><option value="awarded">Awarded (sample only)</option><option value="declined">Declined (sample only)</option></select></label>
+      <p id="form-error" class="error" role="alert"></p>
+      <div class="actions"><button id="cancel" type="button">Cancel</button><button class="primary" type="submit">Save sample changes</button></div>
+    </form>
+  </dialog>
+  <script>
+    (() => {
+      'use strict';
+
+      // Isolated demo: fixed synthetic fixtures and in-memory state only.
+      const stages = { draft: 'Draft', pricing: 'Pricing', submitted: 'Submitted', awarded: 'Awarded', declined: 'Declined' };
+      const fixtures = [
+        { id: 1, project: 'Cedar School HVAC retrofit', organization: 'Sample Learning District', amount: 184000, stage: 'pricing', due: '2027-01-15', scope: 'Replace rooftop units and balance classroom ventilation.' },
+        { id: 2, project: 'Maple Library lighting', organization: 'Sample Civic Works', amount: 96000, stage: 'submitted', due: '2027-01-19', scope: 'Upgrade fixtures and controls across two reading floors.' },
+        { id: 3, project: 'Pine Trail pavilion', organization: 'Sample Parks Group', amount: 48000, stage: 'draft', due: '2027-01-22', scope: 'Build a timber shade structure with an accessible concrete pad.' },
+        { id: 4, project: 'Juniper Studio fit-out', organization: 'Sample Studio Partners', amount: 72000, stage: 'draft', due: '2027-01-14', scope: 'Interior partitions, finish carpentry, and electrical rough-in.' },
+        { id: 5, project: 'Aspen Hall roof replacement', organization: 'Sample Community Group', amount: 128000, stage: 'awarded', due: '2027-01-08', scope: 'Replace membrane roofing and repair edge flashing.' },
+        { id: 6, project: 'Birch Yard paving', organization: 'Sample Works Cooperative', amount: 64000, stage: 'declined', due: '2027-01-06', scope: 'Resurface a service yard with drainage improvements.' }
+      ];
+      const opportunities = [
+        { project: 'Willow Workshop renovation', organization: 'Sample Makers Group', amount: 85000, due: '2027-01-21', scope: 'Renovate a fictional workshop with new partitions and lighting.' },
+        { project: 'Oak Commons walkway', organization: 'Sample Neighborhood Group', amount: 36000, due: '2027-01-18', scope: 'Install an accessible walkway and small retaining wall.' },
+        { project: 'Spruce Center plumbing', organization: 'Sample Facilities Team', amount: 112000, due: '2027-01-26', scope: 'Replace supply lines and fixtures in a fictional community center.' }
+      ];
+      const byId = (id) => document.getElementById(id);
+      const money = (value) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+      const dateLabel = (value) => new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T00:00:00Z'));
+      const isActive = (bid) => ['draft', 'pricing', 'submitted'].includes(bid.stage);
+      const total = (items) => items.reduce((sum, bid) => sum + bid.amount, 0);
+      const dialog = byId('bid-dialog');
+      let bids = [];
+      let activity = [];
+      let nextId = 7;
+      let editingId = null;
+      let dialogOpener = null;
+
+      function element(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text !== undefined) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+      }
+
+      function render() {
+        const active = bids.filter(isActive);
+        const awarded = bids.filter((bid) => bid.stage === 'awarded');
+        const decided = bids.filter((bid) => ['awarded', 'declined'].includes(bid.stage));
+        byId('active-count').textContent = active.length;
+        byId('pipeline-value').textContent = money(total(active));
+        byId('awarded-value').textContent = money(total(awarded));
+        byId('win-rate').textContent = decided.length ? Math.round(awarded.length / decided.length * 100) + '%' : '—';
+        const dueSoon = active.filter((bid) => bid.due >= '2027-01-12' && bid.due <= '2027-01-19').length;
+        byId('due-summary').textContent = dueSoon + (dueSoon === 1 ? ' active bid due within 7 days' : ' active bids due within 7 days');
+
+        const query = byId('search').value.trim().toLowerCase();
+        const stage = byId('stage-filter').value;
+        const visible = bids.filter((bid) => (stage === 'all' || bid.stage === stage) && (bid.project + ' ' + bid.organization).toLowerCase().includes(query));
+        const sort = byId('sort').value;
+        visible.sort((a, b) => sort === 'amount' ? b.amount - a.amount : sort === 'name' ? a.project.localeCompare(b.project) : a.due.localeCompare(b.due));
+        byId('result-count').textContent = visible.length + ' of ' + bids.length + ' sample bids';
+        const rows = byId('bid-rows');
+        rows.replaceChildren();
+        visible.forEach((bid) => {
+          const row = element('tr');
+          const project = element('td');
+          const button = element('button', bid.project, 'project-button');
+          button.type = 'button';
+          button.dataset.bidId = bid.id;
+          button.setAttribute('aria-label', 'Edit sample bid: ' + bid.project);
+          button.addEventListener('click', () => openBid(bid.id, button));
+          project.append(button, element('small', bid.organization));
+          const stageCell = element('td');
+          stageCell.append(element('span', stages[bid.stage], 'status status-' + bid.stage));
+          const due = element('td');
+          const time = element('time', dateLabel(bid.due));
+          time.dateTime = bid.due;
+          due.append(time);
+          row.append(project, element('td', money(bid.amount)), stageCell, due);
+          rows.append(row);
+        });
+        if (!visible.length) {
+          const row = element('tr');
+          const cell = element('td', 'No sample bids match. Clear filters to see the full board.', 'empty');
+          cell.colSpan = 4;
+          row.append(cell);
+          rows.append(row);
+        }
+
+        const pipeline = byId('pipeline-bars');
+        pipeline.replaceChildren();
+        Object.entries(stages).forEach(([key, label]) => {
+          const items = bids.filter((bid) => bid.stage === key);
+          const value = total(items);
+          const block = element('div', undefined, 'pipeline-item');
+          const heading = element('div', undefined, 'row');
+          heading.append(element('span', label + ' · ' + items.length), element('strong', money(value)));
+          const meter = element('meter');
+          meter.min = 0;
+          meter.max = total(bids) || 1;
+          meter.value = value;
+          meter.setAttribute('aria-label', label + ': ' + money(value) + ' of ' + money(total(bids)));
+          block.append(heading, meter);
+          pipeline.append(block);
+        });
+        const feed = byId('activity-list');
+        feed.replaceChildren();
+        activity.forEach((item) => {
+          const entry = element('li', item.text);
+          entry.append(element('small', item.context));
+          feed.append(entry);
+        });
+      }
+
+      function showProject(project) {
+        byId('project-detail').textContent = project.organization + ' · Due ' + dateLabel(project.due) + ', 2027. ' + project.scope;
+      }
+
+      function openBid(id, opener) {
+        editingId = id;
+        dialogOpener = opener;
+        byId('form-error').textContent = '';
+        byId('bid-form').reset();
+        const bid = id === null ? opportunities[0] : bids.find((item) => item.id === id);
+        byId('dialog-title').textContent = id === null ? 'Add a sample bid' : bid.project;
+        byId('project-field').hidden = id !== null;
+        byId('bid-amount').value = bid.amount;
+        byId('bid-stage').value = bid.stage || 'draft';
+        showProject(bid);
+        dialog.showModal();
+        (id === null ? byId('sample-project') : byId('bid-amount')).focus();
+      }
+
+      function clearFilters() {
+        byId('search').value = '';
+        byId('stage-filter').value = 'all';
+        byId('sort').value = 'due';
+      }
+
+      function resetDemo() {
+        bids = fixtures.map((bid) => ({ ...bid }));
+        nextId = 7;
+        activity = [
+          { text: 'Aspen Hall marked Awarded in the sample board.', context: 'Synthetic history · January 8, 2027' },
+          { text: 'Cedar School pricing review added to the sample plan.', context: 'Synthetic history · January 11, 2027' }
+        ];
+        clearFilters();
+        render();
+      }
+
+      opportunities.forEach((project, index) => {
+        const option = element('option', project.project);
+        option.value = index;
+        byId('sample-project').append(option);
+      });
+      byId('sample-project').addEventListener('change', () => {
+        const project = opportunities[Number(byId('sample-project').value)];
+        byId('bid-amount').value = project.amount;
+        showProject(project);
+      });
+      byId('bid-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const amount = Number(byId('bid-amount').value);
+        const stage = byId('bid-stage').value;
+        if (!Number.isInteger(amount) || amount < 1 || amount > 10000000 || !Object.hasOwn(stages, stage)) {
+          byId('form-error').textContent = 'Choose a sample stage and a whole-dollar amount from $1 to $10,000,000.';
+          return;
+        }
+        const adding = editingId === null;
+        const bid = adding ? { ...opportunities[Number(byId('sample-project').value)], id: nextId++ } : bids.find((item) => item.id === editingId);
+        bid.amount = amount;
+        bid.stage = stage;
+        if (adding) bids.push(bid);
+        activity.unshift({ text: (adding ? 'Added ' : 'Updated ') + bid.project + ' · ' + money(amount) + ' · ' + stages[stage] + '.', context: 'Demo change · This tab only' });
+        activity = activity.slice(0, 5);
+        render();
+        dialog.close();
+        byId('feedback').textContent = 'Sample bid ' + (adding ? 'added' : 'updated') + '. Nothing was sent. Clear filters if the bid is hidden.';
+      });
+      byId('cancel').addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        // Rows are rebuilt after edits; return focus to the new button or a stable fallback.
+        const replacement = editingId === null ? null : document.querySelector('[data-bid-id="' + editingId + '"]');
+        const target = dialogOpener && dialogOpener.isConnected ? dialogOpener : replacement || byId('new-bid');
+        target.focus();
+      });
+      byId('new-bid').addEventListener('click', (event) => openBid(null, event.currentTarget));
+      byId('reset').addEventListener('click', () => {
+        resetDemo();
+        byId('feedback').textContent = 'Demo reset. Original synthetic bids, totals, and sample history restored.';
+      });
+      byId('search').addEventListener('input', render);
+      byId('stage-filter').addEventListener('change', render);
+      byId('sort').addEventListener('change', render);
+      byId('clear-filters').addEventListener('click', () => { clearFilters(); render(); });
+      byId('review-drafts').addEventListener('click', () => {
+        clearFilters();
+        byId('stage-filter').value = 'draft';
+        render();
+        byId('stage-filter').focus();
+      });
+      resetDemo();
+    })();
+  </script>
+</body>
+</html>
