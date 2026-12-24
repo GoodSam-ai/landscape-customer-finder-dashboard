@@ -1,0 +1,11 @@
+.git
+.env
+.env.*
+node_modules
+
+demo-video
+*.docx
+Content_*.html
+SEO_Audit_*.html
+Blog_*.md
+seo-fix-kit

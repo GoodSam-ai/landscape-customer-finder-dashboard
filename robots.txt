@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://myworkbids.com/sitemap.xml
+Sitemap: https://myworkbids.com/sitemap-blog.xml

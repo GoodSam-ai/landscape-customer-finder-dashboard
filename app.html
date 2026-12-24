@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://api.stripe.com; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' data: https://fonts.gstatic.com https://cdnjs.cloudflare.com; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://js.stripe.com; frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://checkout.stripe.com; form-action 'self' https://checkout.stripe.com; upgrade-insecure-requests" />
+  <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+  <title>WorkBids Pro | Construction Bid Tracking for Small Contractors</title>
+  <meta name="description" content="Find bid opportunities, build faster estimates, track follow-up, and manage construction bid work with WorkBids Pro for small contractors and subcontractors." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://myworkbids.com/" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://myworkbids.com/" />
+  <meta property="og:title" content="WorkBids Pro | Construction Bid Tracking for Small Contractors" />
+  <meta property="og:description" content="Find bid opportunities, build faster estimates, track follow-up, and manage construction bid work for small contractors and subcontractors." />
+  <meta property="og:image" content="https://myworkbids.com/og-image.png" />
+  <meta property="og:site_name" content="WorkBids Pro" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="WorkBids Pro | Construction Bid Tracking for Small Contractors" />
+  <meta name="twitter:description" content="Find bids, estimate faster, and track follow-up without enterprise software." />
+  <meta name="twitter:image" content="https://myworkbids.com/og-image.png" />
+
+  <!-- Additional SEO -->
+  <meta name="theme-color" content="#0c93e7" />
+  <meta name="author" content="Good Samaritan Institute" />
+  <meta name="keywords" content="bid management software, construction bid estimator, project tracking, cost estimation, construction dashboard, contractor bid tracking" />
+
+  <!-- JSON-LD Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "WorkBids Pro",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "All-in-one project intelligence platform for construction teams. Track bids, manage projects, estimate costs, and monitor performance dashboards.",
+    "url": "https://myworkbids.com/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD",
+      "description": "Free to get started"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Good Samaritan Institute",
+      "url": "https://goodsamaritaninstitute.org"
+    },
+    "featureList": [
+      "Bid Management Dashboard",
+      "Real-time KPI Tracking",
+      "Project Task Management",
+      "Cost Estimation Calculator",
+      "Revenue Analytics",
+      "Team Performance Monitoring",
+      "CSV Export",
+      "Bid Follow-Up Tracking"
+    ],
+    "screenshot": "https://myworkbids.com/og-image.png"
+  }
+  </script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS (CDN) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js (CDN) -->
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- Font Awesome (CDN) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- Stripe.js CDN - Payment processing -->
+  <script src="https://js.stripe.com/v3/"></script>
+
+  <!-- Supabase JS CDN - Authentication and database -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.38.4"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: {
+              50:  '#f0f7ff',
+              100: '#e0effe',
+              200: '#bae0fd',
+              300: '#7cc8fb',
+              400: '#36adf6',
+              500: '#0c93e7',
+              600: '#0074c5',
+              700: '#015da0',
+              800: '#064f84',
+              900: '#0b436e',
+              950: '#072b49',
+            },
+            slate: {
+              750: '#293548',
+              850: '#172033',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- WorkBids Pro Configuration -->
+  <script>
+    /**
+     * WorkBids Pro Configuration Script
+     * Initializes Supabase and Stripe clients with runtime configuration
+     */
+
+    let currentUser = null;
+    let currentSession = null;
+    let localTestModeActive = false;
+
+    const ENV = {
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+      stripePublishableKey: '',
+      appUrl: window.location.origin
+    };
+
+    window.WorkBidsPro = {
+      supabase: null,
+      stripe: null,
+      env: ENV,
+      currentUser: () => currentUser,
+      isLocalTestMode: () => localTestModeActive,
+      getSession: async () => {
+        if (localTestModeActive) return null;
+        if (!window.WorkBidsPro.supabase) return null;
+        const { data, error } = await window.WorkBidsPro.supabase.auth.getSession();
+        return error ? null : data.session;
+      }
+    };
+
+    async function initializeWorkBidsConfig() {
+      try {
+        const response = await fetch('/api/config', {
+          headers: { Accept: 'application/json' }
+        });
+
+        if (!response.ok) {
+          throw new Error(`Configuration endpoint returned ${response.status}`);
+        }
+
+        const runtimeConfig = await response.json();
+        Object.assign(ENV, runtimeConfig);
+      } catch (error) {
+        console.warn('⚠️ Failed to load runtime configuration:', error.message);
+      }
+
+      if (!ENV.supabaseUrl) {
+        console.warn('⚠️ Supabase URL not loaded. Check configuration.');
+      }
+      if (!ENV.supabaseAnonKey) {
+        console.warn('⚠️ Supabase Anon Key not loaded. Check configuration.');
+      }
+      if (!ENV.stripePublishableKey) {
+        console.warn('⚠️ Stripe Publishable Key not loaded. Check configuration.');
+      }
+
+      const supabaseClient = window.supabase && ENV.supabaseUrl && ENV.supabaseAnonKey
+        ? window.supabase.createClient(ENV.supabaseUrl, ENV.supabaseAnonKey)
+        : null;
+
+      const stripeClient = window.Stripe && ENV.stripePublishableKey
+        ? window.Stripe(ENV.stripePublishableKey)
+        : null;
+
+      if (supabaseClient) {
+        supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          currentSession = session;
+          currentUser = session?.user || null;
+
+          if (event === 'SIGNED_IN') {
+            console.log('✓ User signed in:', currentUser?.email);
+            document.dispatchEvent(new CustomEvent('auth-state-changed', {
+              detail: { event: 'SIGNED_IN', user: currentUser }
+            }));
+          } else if (event === 'SIGNED_OUT') {
+            console.log('✓ User signed out');
+            document.dispatchEvent(new CustomEvent('auth-state-changed', {
+              detail: { event: 'SIGNED_OUT', user: null }
+            }));
+          }
+        });
+      }
+
+      window.WorkBidsPro.supabase = supabaseClient;
+      window.WorkBidsPro.stripe = stripeClient;
+      window.WorkBidsPro.env = ENV;
+
+      document.dispatchEvent(new CustomEvent('workbids-config-ready', {
+        detail: { env: ENV }
+      }));
+
+      console.log('✓ WorkBids Pro configuration loaded');
+    }
+
+    window.WorkBidsPro.ready = initializeWorkBidsConfig();
+  </script>
+
+  <style>
+    /* Smooth transitions & custom scrollbar */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, sans-serif; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-up   { animation: fadeInUp 0.6s ease-out both; }
+    .anim-fade-in    { animation: fadeIn 0.5s ease-out both; }
+    .anim-slide-down { animation: slideDown 0.4s ease-out both; }
+    .anim-delay-1 { animation-delay: 0.1s; }
+    .anim-delay-2 { animation-delay: 0.2s; }
+    .anim-delay-3 { animation-delay: 0.3s; }
+
+    /* Nav blur */
+    .nav-blur { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+    /* Card hover lift */
+    .card-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-lift:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+
+    /* Mobile menu */
+    .mobile-menu { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+    .mobile-menu.open { max-height: 400px; }
+
+    /* Active nav link */
+    .nav-link.active { color: #0c93e7; }
+    .nav-link.active::after {
+      content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+      height: 2px; background: #0c93e7; border-radius: 1px;
+    }
+
+    /* Auth UI Styles */
+    .bg-brand-500 { background-color: #0c93e7; }
+    .bg-brand-600 { background-color: #0a7bc4; }
+    .bg-brand-100 { background-color: #d4eef9; }
+    .text-brand-500 { color: #0c93e7; }
+    .text-brand-600 { color: #0a7bc4; }
+    .border-brand-500 { border-color: #0c93e7; }
+    .from-brand-500 { --tw-gradient-from: #0c93e7; }
+    .to-brand-600 { --tw-gradient-to: #0a7bc4; }
+    .focus\:ring-brand-500:focus { --tw-ring-color: #0c93e7; }
+
+    /* Workflow UI Styles */
+    .wizard-step {
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .wizard-step.hidden {
+      display: none;
+      opacity: 0;
+      transform: translateX(20px);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .agency-card {
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .agency-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .agency-card.selected {
+      border-color: #0c93e7;
+      background-color: rgba(12, 147, 231, 0.05);
+    }
+
+    .progress-step {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background-color: #e5e7eb;
+      color: #6b7280;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .progress-step.active {
+      background-color: #0c93e7;
+      color: white;
+    }
+
+    .progress-step.completed {
+      background-color: #10b981;
+      color: white;
+    }
+
+    .progress-line {
+      flex: 1;
+      height: 2px;
+      background-color: #e5e7eb;
+      margin: 0 8px;
+      transition: all 0.3s ease;
+    }
+
+    .progress-line.completed {
+      background-color: #10b981;
+    }
+
+    .progress-line.active {
+      background-color: #0c93e7;
+    }
+
+    .badge-draft { background-color: #f3f4f6; color: #6b7280; }
+    .badge-submitted { background-color: #dbeafe; color: #0369a1; }
+
+    /* Payment Modal Styles */
+    .payment-modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+
+    .payment-modal {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      width: 90%;
+      max-width: 450px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .payment-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .payment-modal-header h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .payment-modal-content {
+      padding: 24px;
+    }
+
+    .payment-fee-breakdown {
+      background-color: #f9fafb;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 24px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .fee-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .fee-row.fee-total {
+      border-top: 1px solid #d1d5db;
+      padding-top: 12px;
+      margin-top: 12px;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .fee-label { color: #6b7280; }
+    .fee-amount { color: #1f2937; font-weight: 500; }
+
+    .payment-button {
+      width: 100%;
+      padding: 12px 16px;
+      background-color: #0570de;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .payment-button:hover:not(:disabled) {
+      background-color: #0462cc;
+    }
+
+    .payment-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      .payment-modal {
+        width: 95%;
+        max-height: 95vh;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+<!-- ==========================================
+     NAVIGATION BAR
+     ========================================== -->
+<nav class="sticky top-0 z-40 w-full border-b border-white/10 bg-white/80 backdrop-blur-md">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2 font-bold text-xl text-slate-900">
+        <i class="fas fa-chart-line text-brand-500"></i>
+        WorkBids Pro
+      </a>
+
+      <!-- Nav Links -->
+      <div class="hidden md:flex items-center gap-8">
+        <button onclick="navigateToSection('dashboard')" data-section-link="dashboard" class="nav-link text-slate-700 hover:text-brand-500 transition-colors relative font-medium">Dashboard</button>
+        <button onclick="navigateToSection('estimator')" data-section-link="estimator" class="nav-link text-slate-700 hover:text-brand-500 transition-colors relative font-medium">Estimator</button>
+        <a href="/blog/" class="nav-link text-slate-700 hover:text-brand-500 transition-colors relative font-medium">Guides</a>
+      </div>
+
+      <!-- Auth Buttons / User Menu -->
+      <div class="flex items-center gap-4">
+        <div id="authButtonsContainer" class="flex items-center gap-3">
+          <button id="signInModalBtn" onclick="modal.open()" class="px-4 py-2 text-brand-500 hover:text-brand-600 font-medium transition-colors">Sign In</button>
+          <button id="signUpModalBtn" onclick="modal.open(); modal.switchTab('signup')" class="px-4 py-2 bg-brand-500 text-white rounded-lg hover:bg-brand-600 transition-colors font-medium">Start Free</button>
+        </div>
+
+        <div id="userMenuContainer" class="hidden relative">
+          <button id="userAvatarBtn" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors">
+            <div id="userAvatar" class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-500 to-brand-600 text-white flex items-center justify-center font-bold text-sm">JD</div>
+            <i class="fas fa-chevron-down text-slate-400 text-xs"></i>
+          </button>
+
+          <div id="userDropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-slate-200 hidden z-40 overflow-hidden">
+            <div class="px-4 py-3 border-b border-slate-200 bg-slate-50">
+              <p id="userDisplayName" class="font-semibold text-slate-900">John Doe</p>
+              <p id="userDisplayEmail" class="text-xs text-slate-500 mt-0.5">john@example.com</p>
+              <div class="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-200 text-slate-700 text-xs font-semibold">
+                <i id="membershipBadgeIcon" class="fas fa-star"></i>
+                <span id="membershipBadgeText">Free</span>
+              </div>
+            </div>
+
+            <div>
+              <button id="signOutBtn" class="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2">
+                <i class="fas fa-sign-out-alt"></i>
+                Sign Out
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ==========================================
+     MAIN CONTENT AREA
+     ========================================== -->
+<main class="min-h-screen">
+
+  <!-- DASHBOARD SECTION -->
+  <section id="dashboardSection" class="py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="space-y-8">
+      <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div class="grid gap-0 lg:grid-cols-[1.05fr_0.95fr]">
+          <div class="p-6 sm:p-8 lg:p-10">
+            <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-emerald-700">
+              Built for small contractors and subs
+            </div>
+            <h1 class="mt-5 max-w-3xl text-4xl font-extrabold leading-tight text-slate-950 sm:text-5xl">
+              Find, price, and track construction bids without enterprise software.
+            </h1>
+            <p class="mt-5 max-w-2xl text-lg text-slate-600">
+              WorkBids Pro gives lean construction teams one place to organize bid opportunities, draft estimates, and follow up before deadlines slip.
+            </p>
+            <div class="mt-7 flex flex-col gap-3 sm:flex-row">
+              <button onclick="modal.open(); modal.switchTab('signup')" class="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-500 px-5 py-3 font-semibold text-white transition-colors hover:bg-brand-600">
+                <i class="fas fa-arrow-right"></i>
+                Start free
+              </button>
+              <button onclick="navigateToSection('estimator')" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 transition-colors hover:bg-slate-50">
+                <i class="fas fa-calculator text-brand-500"></i>
+                Build an estimate
+              </button>
+              <a href="/blog/" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-800 transition-colors hover:bg-slate-50">
+                <i class="fas fa-book-open text-amber-500"></i>
+                Read bidding guides
+              </a>
+            </div>
+            <div class="mt-8 grid gap-3 sm:grid-cols-3">
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <p class="text-2xl font-bold text-slate-950">3</p>
+                <p class="mt-1 text-sm text-slate-600">to start organizing active bid work</p>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <p class="text-2xl font-bold text-slate-950">10 min</p>
+                <p class="mt-1 text-sm text-slate-600">to turn scope notes into an estimate draft</p>
+              </div>
+              <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                <p class="text-2xl font-bold text-slate-950">1 view</p>
+                <p class="mt-1 text-sm text-slate-600">for bid status, due dates, and follow-up</p>
+              </div>
+            </div>
+          </div>
+          <div class="border-t border-slate-200 bg-slate-950 p-6 text-white lg:border-l lg:border-t-0 lg:p-8">
+            <div class="rounded-xl border border-white/10 bg-white/5 p-5">
+              <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                  <p class="text-sm font-semibold text-white">This week's bid board</p>
+                  <p class="text-xs text-slate-400">Prioritized by deadline and margin</p>
+                </div>
+                <span class="rounded-full bg-emerald-400/15 px-3 py-1 text-xs font-semibold text-emerald-200">Live</span>
+              </div>
+              <div class="space-y-4 pt-5">
+                <div class="rounded-lg bg-white p-4 text-slate-900">
+                  <div class="flex items-center justify-between gap-3">
+                    <p class="font-semibold">School HVAC retrofit</p>
+                    <span class="rounded-full bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-700">Due Fri</span>
+                  </div>
+                  <div class="mt-3 grid grid-cols-3 gap-3 text-sm">
+                    <div><span class="block text-slate-500">Value</span><strong>$184K</strong></div>
+                    <div><span class="block text-slate-500">Margin</span><strong>22%</strong></div>
+                    <div><span class="block text-slate-500">Status</span><strong>Pricing</strong></div>
+                  </div>
+                </div>
+                <div class="rounded-lg bg-white/10 p-4">
+                  <div class="flex items-center justify-between">
+                    <p class="font-semibold">Bid follow-up plan</p>
+                    <i class="fas fa-list-check text-brand-300"></i>
+                  </div>
+                  <p class="mt-2 text-sm text-slate-300">Track next actions before deadlines and addenda slip.</p>
+                </div>
+                <div class="rounded-lg bg-white/10 p-4">
+                  <div class="flex items-center justify-between">
+                    <p class="font-semibold">Estimate risk review</p>
+                    <i class="fas fa-shield-halved text-emerald-300"></i>
+                  </div>
+                  <p class="mt-2 text-sm text-slate-300">Flag missing scope, labor assumptions, and unclear alternates before submission.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-2xl">
+            <div class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand-700">
+              Fastest path to value
+            </div>
+            <h2 class="mt-3 text-2xl font-bold text-slate-950">Walk a real bid from free trial to estimate review.</h2>
+            <p class="mt-2 text-sm leading-6 text-slate-600">Start with a free account, or use the local test user on localhost. Then build a baseline estimate, organize follow-up, and send the AI-ready brief to the Construction Estimation GPT.</p>
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2 lg:min-w-[26rem]">
+            <button onclick="modal.open(); modal.switchTab('signup')" class="inline-flex items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-slate-800">
+              <i class="fas fa-vial text-brand-300"></i>
+              Start or test
+            </button>
+            <button onclick="navigateToSection('estimator')" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50">
+              <i class="fas fa-calculator text-brand-500"></i>
+              Estimate
+            </button>
+            <a href="https://chatgpt.com/g/g-DfzEgFum4-construction-estimation-gpt" target="_blank" rel="noreferrer" class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hover:bg-slate-50">
+              <i class="fas fa-arrow-up-right-from-square text-emerald-500"></i>
+              GPT review
+            </a>
+          </div>
+        </div>
+        <div class="mt-5 grid gap-3 md:grid-cols-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-bold text-slate-900 shadow-sm">1</span>
+              <p class="text-sm font-semibold text-slate-900">Open the trial</p>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">Create an account, or choose <span class="font-semibold text-slate-800">Use Local Test User</span> in a localhost preview.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-bold text-slate-900 shadow-sm">2</span>
+              <p class="text-sm font-semibold text-slate-900">Draft the number</p>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">Use the estimator for material, labor, contingency, and total cost in one pass.</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div class="flex items-center gap-3">
+              <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-sm font-bold text-slate-900 shadow-sm">3</span>
+              <p class="text-sm font-semibold text-slate-900">Review with GPT</p>
+            </div>
+            <p class="mt-3 text-sm text-slate-600">Copy the synced prompt into the Construction Estimation GPT to catch gaps before sending.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 text-brand-600"><i class="fas fa-magnifying-glass"></i></div>
+          <h2 class="text-lg font-bold text-slate-950">Find better-fit bid work</h2>
+          <p class="mt-2 text-sm text-slate-600">Use bidding guides and project notes to focus on the opportunities worth estimating.</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600"><i class="fas fa-calculator"></i></div>
+          <h2 class="text-lg font-bold text-slate-950">Estimate with fewer blind spots</h2>
+          <p class="mt-2 text-sm text-slate-600">Build a structured cost baseline, then generate a review prompt for scope gaps and risky assumptions.</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600"><i class="fas fa-list-check"></i></div>
+          <h2 class="text-lg font-bold text-slate-950">Track the follow-up work</h2>
+          <p class="mt-2 text-sm text-slate-600">Keep active bids, request status, due dates, and next actions visible for the whole team.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 class="text-3xl font-bold text-slate-900 mb-2">Bid command center</h2>
+          <p class="text-slate-600">Manage your projects, track bids, and monitor performance.</p>
+        </div>
+        <button class="inline-flex items-center justify-center rounded-xl bg-brand-500 px-6 py-3 font-semibold text-white transition-colors hover:bg-brand-600">
+          <i class="fas fa-plus mr-2"></i>New Project
+        </button>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white rounded-xl p-6 border border-slate-200 anim-fade-up">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-sm font-medium text-slate-600">Active Bids</p>
+            <i class="fas fa-briefcase text-brand-500 text-xl"></i>
+          </div>
+          <p class="text-3xl font-bold text-slate-900">12</p>
+          <p class="text-xs text-slate-500 mt-2">+2 this week</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 border border-slate-200 anim-fade-up anim-delay-1">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-sm font-medium text-slate-600">Win Rate</p>
+            <i class="fas fa-chart-pie text-green-500 text-xl"></i>
+          </div>
+          <p class="text-3xl font-bold text-slate-900">67%</p>
+          <p class="text-xs text-green-600 mt-2">Up 5% from last month</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 border border-slate-200 anim-fade-up anim-delay-2">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-sm font-medium text-slate-600">Pipeline Value</p>
+            <i class="fas fa-dollar-sign text-blue-500 text-xl"></i>
+          </div>
+          <p class="text-3xl font-bold text-slate-900">$1.2M</p>
+          <p class="text-xs text-slate-500 mt-2">Across all projects</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 border border-slate-200 anim-fade-up anim-delay-3">
+          <div class="flex items-center justify-between mb-4">
+            <p class="text-sm font-medium text-slate-600">Avg. Response</p>
+            <i class="fas fa-clock text-orange-500 text-xl"></i>
+          </div>
+          <p class="text-3xl font-bold text-slate-900">2.3h</p>
+          <p class="text-xs text-slate-500 mt-2">Fast response time</p>
+        </div>
+      </div>
+
+      <!-- Recent Projects Table -->
+      <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200">
+          <h2 class="text-xl font-bold text-slate-900">Recent Projects</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200">
+              <tr>
+                <th class="px-6 py-3 text-left font-semibold text-slate-600">Project Name</th>
+                <th class="px-6 py-3 text-left font-semibold text-slate-600">Status</th>
+                <th class="px-6 py-3 text-left font-semibold text-slate-600">Value</th>
+                <th class="px-6 py-3 text-left font-semibold text-slate-600">Due Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="border-b border-slate-200 hover:bg-slate-50">
+                <td class="px-6 py-4 font-medium">Shopping Center Renovation</td>
+                <td class="px-6 py-4"><span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Won</span></td>
+                <td class="px-6 py-4">$250,000</td>
+                <td class="px-6 py-4">Dec 15, 2024</td>
+              </tr>
+              <tr class="border-b border-slate-200 hover:bg-slate-50">
+                <td class="px-6 py-4 font-medium">Office Building Expansion</td>
+                <td class="px-6 py-4"><span class="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-xs font-semibold">Active</span></td>
+                <td class="px-6 py-4">$580,000</td>
+                <td class="px-6 py-4">Jan 28, 2025</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTIMATOR SECTION -->
+  <section id="estimatorSection" class="hidden py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+    <div class="space-y-8">
+      <div class="text-center">
+        <div class="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-brand-700">Estimator + GPT Workflow</div>
+        <h1 class="mt-4 text-4xl font-bold text-slate-900 mb-2">Build the baseline. Let GPT challenge it.</h1>
+        <p class="text-slate-600 max-w-3xl mx-auto">Create a fast construction estimate here, then send a structured prompt into your Construction Estimation GPT for scope gaps, pricing assumptions, and risk review.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm font-bold">1</div>
+            <div>
+              <div class="text-sm font-semibold text-slate-900">Set the baseline</div>
+              <div class="text-sm text-slate-500">Pick materials, units, and labor inputs.</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm font-bold">2</div>
+            <div>
+              <div class="text-sm font-semibold text-slate-900">Review the summary</div>
+              <div class="text-sm text-slate-500">See material, labor, contingency, and total instantly.</div>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center text-sm font-bold">3</div>
+            <div>
+              <div class="text-sm font-semibold text-slate-900">Open the GPT</div>
+              <div class="text-sm text-slate-500">Paste the AI-ready brief into ChatGPT for QA.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 xl:grid-cols-[1.05fr_0.95fr] gap-8">
+        <div class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <div>
+              <div class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-600">Baseline Estimate</div>
+              <h2 class="mt-3 text-2xl font-bold text-slate-900">Estimator inputs</h2>
+            </div>
+            <button onclick="calculateEstimate()" class="inline-flex items-center gap-2 bg-brand-500 text-white font-semibold px-5 py-3 rounded-xl hover:bg-brand-600 transition-colors shadow-sm">
+              <i class="fas fa-bolt text-xs"></i> Recalculate
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-6">
+            <div class="sm:col-span-2">
+              <label class="block text-sm font-medium text-slate-700 mb-2">Project Name</label>
+              <input type="text" id="estimatorProjectName" placeholder="e.g. Downtown Library Retrofit" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" oninput="calculateEstimate()">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">Material Category</label>
+              <select id="materialCategory" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" onchange="calculateEstimate()">
+                <option value="">Select a category...</option>
+                <option value="lumber">Lumber & Wood</option>
+                <option value="concrete">Concrete & Masonry</option>
+                <option value="steel">Steel & Metal</option>
+                <option value="electrical">Electrical</option>
+                <option value="plumbing">Plumbing</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">Quantity</label>
+              <input type="number" id="estimatorQuantity" placeholder="Enter quantity" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" oninput="calculateEstimate()">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">Unit Price ($)</label>
+              <input type="number" id="estimatorPrice" placeholder="Enter unit price" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" oninput="calculateEstimate()">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">Labor Hours</label>
+              <input type="number" id="estimatorLabor" placeholder="Enter labor hours" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" oninput="calculateEstimate()">
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-slate-700 mb-2">Hourly Rate ($)</label>
+              <input type="number" id="estimatorHourlyRate" placeholder="Enter hourly rate" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" oninput="calculateEstimate()">
+            </div>
+
+            <div class="sm:col-span-2 grid sm:grid-cols-3 gap-4 pt-2">
+              <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+                <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Material Cost</div>
+                <div id="summaryMaterialCost" class="mt-2 text-2xl font-bold text-slate-900">$0.00</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+                <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Labor Cost</div>
+                <div id="summaryLaborCost" class="mt-2 text-2xl font-bold text-slate-900">$0.00</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 p-4 border border-slate-200">
+                <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Contingency</div>
+                <div id="summaryContingency" class="mt-2 text-2xl font-bold text-slate-900">$0.00</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-6">
+          <div class="bg-gradient-to-br from-slate-900 via-slate-900 to-brand-950 rounded-3xl p-8 text-white shadow-xl relative overflow-hidden">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(56,189,248,0.22),transparent_35%),radial-gradient(circle_at_bottom_left,rgba(37,99,235,0.18),transparent_42%)] pointer-events-none"></div>
+            <div class="relative">
+              <div class="flex items-center justify-between gap-4">
+                <div>
+                  <div class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-blue-100">Construction Estimation GPT</div>
+                  <h3 class="mt-3 text-2xl font-bold">AI-ready review brief</h3>
+                </div>
+                <div class="rounded-2xl bg-emerald-400/10 px-3 py-2 text-sm font-medium text-emerald-200">
+                  Prompt synced live
+                </div>
+              </div>
+
+              <div class="mt-6 grid sm:grid-cols-2 gap-4">
+                <div class="rounded-2xl bg-white/8 border border-white/10 p-4">
+                  <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">Total Estimate</div>
+                  <div id="summaryTotalEstimate" class="mt-2 text-4xl font-extrabold tracking-tight">$0.00</div>
+                  <div class="mt-2 text-sm text-slate-300">Baseline estimate with 15% contingency.</div>
+                </div>
+                <div class="rounded-2xl bg-white/8 border border-white/10 p-4">
+                  <div class="text-xs font-semibold uppercase tracking-[0.18em] text-slate-300">Ask GPT to</div>
+                  <ul class="mt-3 space-y-2 text-sm text-slate-200">
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-0.5 text-emerald-300"></i><span>Challenge pricing and quantity assumptions.</span></li>
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-0.5 text-emerald-300"></i><span>Flag missing scope, waste, or procurement risk.</span></li>
+                    <li class="flex items-start gap-2"><i class="fa-solid fa-check mt-0.5 text-emerald-300"></i><span>Suggest follow-up questions before you quote.</span></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="mt-5">
+                <label for="estimatePromptPreview" class="block text-xs font-semibold uppercase tracking-[0.18em] text-slate-300 mb-2">Prompt Preview</label>
+                <textarea id="estimatePromptPreview" readonly class="w-full h-72 rounded-2xl border border-white/10 bg-slate-950/60 px-4 py-3 text-sm leading-6 text-slate-100 resize-none focus:outline-none"></textarea>
+              </div>
+
+              <div class="mt-5 flex flex-col sm:flex-row gap-3">
+                <a href="https://chatgpt.com/g/g-DfzEgFum4-construction-estimation-gpt" target="_blank" rel="noreferrer" class="flex-1 inline-flex items-center justify-center gap-2 bg-white text-slate-900 hover:bg-slate-100 text-sm font-semibold px-4 py-3 rounded-2xl transition-colors">
+                  <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> Open Construction Estimation GPT
+                </a>
+                <button onclick="copyEstimatorPrompt()" class="flex-1 inline-flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-400 text-white text-sm font-semibold px-4 py-3 rounded-2xl transition-colors shadow-lg shadow-brand-500/25">
+                  <i class="fa-solid fa-copy text-xs"></i> Copy Prompt
+                </button>
+              </div>
+
+              <p id="estimatorCopyStatus" class="mt-3 text-xs text-slate-300">Copy the brief, then paste it into the GPT for a second-pass review.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm">
+            <h4 class="text-lg font-semibold text-slate-900 mb-3">Workflow notes</h4>
+            <div class="space-y-3 text-sm text-slate-600">
+              <p>Use this workflow when you need a fast baseline estimate, but still want an AI sanity check before the number leaves your desk.</p>
+              <p>The GPT prompt updates as you change quantity, labor, pricing, or category, so the review context stays aligned with the current estimate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ==========================================
+     AUTH MODAL
+     ========================================== -->
+<div id="authModalBackdrop" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-40 transition-opacity duration-300" aria-hidden="true"></div>
+
+<div id="authModal" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-xl shadow-2xl hidden z-50 w-full max-w-md transition-all duration-300 scale-95 opacity-0" role="dialog" aria-labelledby="authModalTitle" aria-modal="true">
+
+  <div class="flex items-center justify-between p-6 border-b border-slate-200">
+    <h2 id="authModalTitle" class="text-xl font-bold text-slate-900">Sign In to WorkBids Pro</h2>
+    <button id="authModalCloseBtn" type="button" class="text-slate-400 hover:text-slate-600 transition-colors" aria-label="Close modal">
+      <i class="fas fa-times text-lg"></i>
+    </button>
+  </div>
+
+  <div class="flex border-b border-slate-200" role="tablist">
+    <button id="signInTab" class="flex-1 py-3 px-4 font-semibold text-center border-b-2 border-brand-500 text-brand-500 transition-colors" role="tab" aria-selected="true" aria-controls="signInForm">
+      Sign In
+    </button>
+    <button id="signUpTab" class="flex-1 py-3 px-4 font-semibold text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 transition-colors" role="tab" aria-selected="false" aria-controls="signUpForm">
+      Sign Up
+    </button>
+  </div>
+
+  <div class="p-6">
+
+    <!-- Sign In Panel -->
+    <form id="signInForm" role="tabpanel" aria-labelledby="signInTab" class="space-y-4" novalidate>
+      <div>
+        <label for="signInEmail" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+        <input id="signInEmail" name="email" type="email" autocomplete="email" placeholder="your@email.com" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" aria-required="true" required>
+      </div>
+
+      <div>
+        <label for="signInPassword" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+        <input id="signInPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" aria-required="true" required>
+      </div>
+
+      <div class="text-right">
+        <button id="forgotPasswordBtn" type="button" class="text-sm text-brand-500 hover:text-brand-600 font-medium transition-colors">
+          Forgot password?
+        </button>
+      </div>
+
+      <button id="signInBtn" type="submit" class="w-full bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold py-2.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed">
+        Sign In
+      </button>
+
+      <p class="text-center text-sm text-slate-600 mt-4">
+        Don't have an account? <button id="switchToSignUpBtn" type="button" class="text-brand-500 hover:text-brand-600 font-semibold transition-colors">Sign up</button>
+      </p>
+    </form>
+
+    <!-- Sign Up Panel -->
+    <form id="signUpForm" role="tabpanel" aria-labelledby="signUpTab" class="space-y-4 hidden" novalidate>
+      <div>
+        <label for="signUpName" class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+        <input id="signUpName" name="name" type="text" autocomplete="name" placeholder="John Doe" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" aria-required="true" required>
+      </div>
+
+      <div>
+        <label for="signUpEmail" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+        <input id="signUpEmail" name="email" type="email" autocomplete="email" placeholder="your@email.com" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" aria-required="true" required>
+      </div>
+
+      <div>
+        <label for="signUpPassword" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+        <input id="signUpPassword" name="password" type="password" autocomplete="new-password" placeholder="••••••••" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" aria-required="true" required>
+        <p class="text-xs text-slate-500 mt-1">At least 8 characters</p>
+      </div>
+
+      <div>
+        <label for="signUpConfirmPassword" class="block text-sm font-medium text-slate-700 mb-1">Confirm Password</label>
+        <input id="signUpConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="••••••••" class="w-full px-4 py-2.5 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition-all" aria-required="true" required>
+      </div>
+
+      <button id="signUpBtn" type="submit" class="w-full bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700 text-white font-semibold py-2.5 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-60 disabled:cursor-not-allowed">
+        Create Account
+      </button>
+
+      <p class="text-center text-sm text-slate-600 mt-4">
+        Already have an account? <button id="switchToSignInBtn" type="button" class="text-brand-500 hover:text-brand-600 font-semibold transition-colors">Sign in</button>
+      </p>
+    </form>
+
+    <div id="localTestUserPanel" class="hidden mt-5 border-t border-slate-200 pt-4">
+      <button id="localTestUserBtn" type="button" class="w-full border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-2.5 rounded-lg transition-colors">
+        <span class="inline-flex items-center gap-2">
+          <i class="fas fa-vial"></i>
+          Use Local Test User
+        </span>
+      </button>
+      <p class="mt-2 text-xs text-slate-500">Local browser test mode only. No external account is created.</p>
+    </div>
+
+    <!-- Auth Message -->
+    <div id="authError" role="alert" aria-live="polite" class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+      <p class="text-sm text-red-700 font-medium" id="authErrorText"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ==========================================
+     JAVASCRIPT
+     ========================================== -->
+<script>
+  // ==========================================
+  // GLOBAL STATE
+  // ==========================================
+
+  let appUser = null;
+
+  function escapeHtml(value) {
+    return String(value || '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  }
+
+  const LOCAL_TEST_USER = {
+    id: 'local-test-user',
+    email: 'test@myworkbids.local',
+    fullName: 'Test Contractor',
+    membership: 'free'
+  };
+
+  function isLocalTestModeAvailable() {
+    return window.location.protocol === 'file:' ||
+      ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+  }
+
+  function isLocalTestUser() {
+    return localTestModeActive && appUser?.id === LOCAL_TEST_USER.id;
+  }
+
+  function setLocalTestUserPanelVisibility() {
+    const panel = document.getElementById('localTestUserPanel');
+    if (!panel) return;
+
+    panel.classList.toggle('hidden', !isLocalTestModeAvailable());
+  }
+
+  function handleLocalTestApiRequest(path, options = {}) {
+    if (!isLocalTestUser()) return null;
+
+    const url = new URL(path, window.location.origin);
+    const method = (options.method || 'GET').toUpperCase();
+
+    if (url.pathname === '/api/get-profile') {
+      return {
+        profile: {
+          id: LOCAL_TEST_USER.id,
+          email: LOCAL_TEST_USER.email,
+          full_name: LOCAL_TEST_USER.fullName,
+          membership_status: 'free',
+          free_requests_used: 0,
+          total_requests: 0,
+          requestCount: 0
+        }
+      };
+    }
+
+    return null;
+  }
+
+  async function getAuthHeaders() {
+    const session = await window.WorkBidsPro.getSession();
+    return session?.access_token
+      ? { Authorization: `Bearer ${session.access_token}` }
+      : {};
+  }
+
+  async function apiRequest(path, options = {}, includeAuth = true) {
+    const localTestResponse = handleLocalTestApiRequest(path, options);
+    if (localTestResponse) {
+      return localTestResponse;
+    }
+
+    const headers = {
+      Accept: 'application/json',
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+      ...(options.headers || {}),
+    };
+
+    if (includeAuth) {
+      Object.assign(headers, await getAuthHeaders());
+    }
+
+    const response = await fetch(path, {
+      ...options,
+      headers,
+    });
+
+    let payload = null;
+    try {
+      payload = await response.json();
+    } catch (error) {
+      payload = null;
+    }
+
+    if (!response.ok) {
+      throw new Error(
+        payload?.error ||
+        payload?.message ||
+        `Request failed with status ${response.status}`
+      );
+    }
+
+    return payload?.data || payload;
+  }
+
+  async function hydrateAuthenticatedState() {
+    if (!appUser) {
+      auth.updateUIState();
+      return;
+    }
+
+    try {
+      const profileData = await apiRequest('/api/get-profile');
+      const profile = profileData.profile;
+      appUser = {
+        ...appUser,
+        email: profile.email || appUser.email,
+        fullName: profile.full_name || appUser.fullName,
+        membership: profile.membership_status === 'active' ? 'pro' : 'free',
+      };
+    } catch (error) {
+      appUser.membership = appUser.membership || 'free';
+    }
+
+    auth.updateUIState();
+  }
+
+  async function upgradeToPro() {
+    if (!appUser) {
+      modal.open();
+      return;
+    }
+
+    try {
+      const result = await apiRequest('/api/create-checkout-session', {
+        method: 'POST',
+        body: JSON.stringify({
+          userId: appUser.id,
+          email: appUser.email,
+          returnUrl: `${window.location.origin}/`
+        }),
+      });
+
+      if (!result.url) {
+        throw new Error('Stripe checkout URL missing');
+      }
+
+      window.location.href = result.url;
+    } catch (error) {
+      alert(error.message || 'Unable to start upgrade checkout.');
+    }
+  }
+
+  async function confirmMembershipCheckout(sessionId) {
+    if (!appUser || !sessionId) {
+      return;
+    }
+
+    await apiRequest('/api/confirm-checkout-session', {
+      method: 'POST',
+      body: JSON.stringify({ sessionId }),
+    });
+
+    await hydrateAuthenticatedState();
+  }
+
+  async function maybeHandleCheckoutReturn() {
+    if (!appUser) {
+      return;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    const checkoutState = params.get('checkout');
+    const sessionId = params.get('session_id');
+
+    if (checkoutState === 'success' && sessionId) {
+      await confirmMembershipCheckout(sessionId);
+      params.delete('checkout');
+      params.delete('session_id');
+      const nextQuery = params.toString();
+      window.history.replaceState({}, '', `${window.location.pathname}${nextQuery ? `?${nextQuery}` : ''}`);
+    }
+  }
+
+  // ==========================================
+  // MODAL STATE MANAGEMENT
+  // ==========================================
+
+  const modal = {
+    backdrop: document.getElementById('authModalBackdrop'),
+    modal: document.getElementById('authModal'),
+    closeBtn: document.getElementById('authModalCloseBtn'),
+
+    open: function() {
+      this.backdrop.classList.remove('hidden');
+      this.modal.classList.remove('hidden', 'scale-95', 'opacity-0');
+      this.modal.classList.add('scale-100', 'opacity-100');
+      document.body.style.overflow = 'hidden';
+    },
+
+    close: function() {
+      this.backdrop.classList.add('hidden');
+      this.modal.classList.add('scale-95', 'opacity-0');
+      this.modal.classList.remove('scale-100', 'opacity-100');
+      setTimeout(() => {
+        this.modal.classList.add('hidden');
+      }, 300);
+      document.body.style.overflow = '';
+      auth.clearErrors();
+    },
+
+    switchTab: function(tab) {
+      const signInTab = document.getElementById('signInTab');
+      const signUpTab = document.getElementById('signUpTab');
+      const signInPanel = document.getElementById('signInForm');
+      const signUpPanel = document.getElementById('signUpForm');
+
+      if (tab === 'signin') {
+        signInTab.setAttribute('aria-selected', 'true');
+        signUpTab.setAttribute('aria-selected', 'false');
+        signInPanel.classList.remove('hidden');
+        signUpPanel.classList.add('hidden');
+        document.getElementById('authModalTitle').textContent = 'Sign In to WorkBids Pro';
+      } else {
+        signInTab.setAttribute('aria-selected', 'false');
+        signUpTab.setAttribute('aria-selected', 'true');
+        signInPanel.classList.add('hidden');
+        signUpPanel.classList.remove('hidden');
+        document.getElementById('authModalTitle').textContent = 'Create Account';
+      }
+      auth.clearErrors();
+    }
+  };
+
+  // ==========================================
+  // AUTHENTICATION FUNCTIONS
+  // ==========================================
+
+  const auth = {
+    pendingAction: null,
+
+    unavailableMessage: 'Authentication is unavailable right now because Supabase configuration is missing. Use the configured deployment or ask an administrator to set SUPABASE_URL and SUPABASE_ANON_KEY.',
+
+    setMessage: function(message, type = 'error') {
+      const messageBox = document.getElementById('authError');
+      const messageText = document.getElementById('authErrorText');
+
+      if (!message) {
+        messageBox.className = 'hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-lg';
+        messageBox.setAttribute('role', 'alert');
+        messageText.className = 'text-sm text-red-700 font-medium';
+        messageText.textContent = '';
+        return;
+      }
+
+      const isSuccess = type === 'success';
+      messageBox.className = `mt-4 p-4 border rounded-lg ${isSuccess ? 'bg-emerald-50 border-emerald-200' : 'bg-red-50 border-red-200'}`;
+      messageBox.setAttribute('role', isSuccess ? 'status' : 'alert');
+      messageText.className = `text-sm font-medium ${isSuccess ? 'text-emerald-700' : 'text-red-700'}`;
+      messageText.textContent = message;
+    },
+
+    clearErrors: function() {
+      this.setMessage('');
+    },
+
+    showError: function(message) {
+      this.setMessage(message, 'error');
+    },
+
+    showSuccess: function(message) {
+      this.setMessage(message, 'success');
+    },
+
+    validateEmail: function(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    },
+
+    validatePassword: function(password) {
+      return password.length >= 8;
+    },
+
+    setLoading: function(action, isLoading) {
+      const isSignIn = action === 'signin';
+      const button = document.getElementById(isSignIn ? 'signInBtn' : 'signUpBtn');
+      const form = document.getElementById(isSignIn ? 'signInForm' : 'signUpForm');
+      const tabButtons = [document.getElementById('signInTab'), document.getElementById('signUpTab')];
+      const secondaryButtons = [
+        document.getElementById('switchToSignUpBtn'),
+        document.getElementById('switchToSignInBtn'),
+        document.getElementById('forgotPasswordBtn')
+      ];
+
+      button.disabled = isLoading;
+      button.textContent = isLoading
+        ? (isSignIn ? 'Signing In...' : 'Creating Account...')
+        : (isSignIn ? 'Sign In' : 'Create Account');
+
+      form.querySelectorAll('input').forEach((input) => {
+        input.disabled = isLoading;
+      });
+
+      [...tabButtons, ...secondaryButtons].forEach((control) => {
+        if (control) control.disabled = isLoading;
+      });
+    },
+
+    formatAuthError: function(error, fallback) {
+      const message = error?.message || fallback;
+      const normalized = message.toLowerCase();
+
+      if (normalized.includes('email not confirmed') || normalized.includes('email_not_confirmed')) {
+        return 'Check your email to confirm your address before signing in.';
+      }
+
+      if (normalized.includes('invalid login credentials')) {
+        return 'We could not sign you in with that email and password. Check your credentials and try again.';
+      }
+
+      return message;
+    },
+
+    ensureAuthReady: async function() {
+      if (window.WorkBidsPro?.ready) {
+        await window.WorkBidsPro.ready;
+      }
+
+      if (!window.WorkBidsPro?.supabase) {
+        throw new Error(this.unavailableMessage);
+      }
+    },
+
+    signIn: async function(email, password) {
+      if (this.pendingAction) return;
+      this.clearErrors();
+      email = email.trim();
+
+      if (!this.validateEmail(email)) {
+        this.showError('Please enter a valid email address');
+        return;
+      }
+
+      if (!password) {
+        this.showError('Please enter your password');
+        return;
+      }
+
+      this.pendingAction = 'signin';
+      this.setLoading('signin', true);
+
+      try {
+        await this.ensureAuthReady();
+
+        const { data, error } = await window.WorkBidsPro.supabase.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (error) throw error;
+
+        appUser = {
+          id: data.user.id,
+          email: data.user.email,
+          fullName: data.user.user_metadata?.full_name || email.split('@')[0],
+          membership: 'free'
+        };
+
+        await hydrateAuthenticatedState();
+        modal.close();
+        document.getElementById('signInEmail').value = '';
+        document.getElementById('signInPassword').value = '';
+      } catch (error) {
+        this.showError(this.formatAuthError(error, 'Sign in failed. Check your credentials.'));
+      } finally {
+        this.setLoading('signin', false);
+        this.pendingAction = null;
+      }
+    },
+
+    signUp: async function(email, password, confirmPassword, fullName) {
+      if (this.pendingAction) return;
+      this.clearErrors();
+      email = email.trim();
+      fullName = fullName.trim();
+
+      if (!this.validateEmail(email)) {
+        this.showError('Please enter a valid email address');
+        return;
+      }
+
+      if (!this.validatePassword(password)) {
+        this.showError('Password must be at least 8 characters');
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        this.showError('Passwords do not match');
+        return;
+      }
+
+      if (!fullName) {
+        this.showError('Please enter your full name');
+        return;
+      }
+
+      this.pendingAction = 'signup';
+      this.setLoading('signup', true);
+
+      try {
+        await this.ensureAuthReady();
+
+        const { data, error } = await window.WorkBidsPro.supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              full_name: fullName
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (!data.session) {
+          appUser = null;
+          currentUser = null;
+          currentSession = null;
+          document.getElementById('signUpName').value = '';
+          document.getElementById('signUpEmail').value = '';
+          document.getElementById('signUpPassword').value = '';
+          document.getElementById('signUpConfirmPassword').value = '';
+          document.getElementById('signInEmail').value = email;
+          modal.switchTab('signin');
+          this.showSuccess('Account created. Check your email to confirm your address, then sign in.');
+          return;
+        }
+
+        appUser = {
+          id: data.user.id,
+          email: data.user.email,
+          fullName: fullName,
+          membership: 'free'
+        };
+
+        await hydrateAuthenticatedState();
+        modal.close();
+        document.getElementById('signUpName').value = '';
+        document.getElementById('signUpEmail').value = '';
+        document.getElementById('signUpPassword').value = '';
+        document.getElementById('signUpConfirmPassword').value = '';
+      } catch (error) {
+        this.showError(this.formatAuthError(error, 'Sign up failed. Please try again.'));
+      } finally {
+        this.setLoading('signup', false);
+        this.pendingAction = null;
+      }
+    },
+
+    signOut: async function() {
+      try {
+        if (window.WorkBidsPro.supabase) {
+          const { error } = await window.WorkBidsPro.supabase.auth.signOut();
+          if (error) throw error;
+        }
+
+        localTestModeActive = false;
+        appUser = null;
+        await hydrateAuthenticatedState();
+        modal.close();
+        switchSection('dashboard');
+      } catch (error) {
+        this.showError(error.message || 'Sign out failed.');
+      }
+    },
+
+    updateUIState: function() {
+      const userMenuContainer = document.getElementById('userMenuContainer');
+      const authButtonsContainer = document.getElementById('authButtonsContainer');
+
+      if (appUser) {
+        userMenuContainer.classList.remove('hidden');
+        authButtonsContainer.classList.add('hidden');
+
+        const initials = appUser.fullName
+          .split(' ')
+          .map(n => n[0])
+          .join('')
+          .toUpperCase()
+          .slice(0, 2);
+
+        document.getElementById('userAvatar').textContent = initials;
+        document.getElementById('userDisplayName').textContent = appUser.fullName;
+        document.getElementById('userDisplayEmail').textContent = appUser.email;
+
+        const badgeText = document.getElementById('membershipBadgeText');
+        const badgeIcon = document.getElementById('membershipBadgeIcon');
+        const badgeContainer = badgeText.parentElement;
+
+        if (appUser.membership === 'pro') {
+          badgeText.textContent = 'Pro';
+          badgeIcon.className = 'fas fa-crown';
+          badgeContainer.className = 'mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-brand-100 text-brand-700 text-xs font-semibold';
+        } else {
+          badgeText.textContent = 'Free';
+          badgeIcon.className = 'fas fa-star';
+          badgeContainer.className = 'mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-200 text-slate-700 text-xs font-semibold';
+        }
+
+      } else {
+        userMenuContainer.classList.add('hidden');
+        authButtonsContainer.classList.remove('hidden');
+      }
+    }
+  };
+
+  async function useLocalTestUser() {
+    if (!isLocalTestModeAvailable()) {
+      auth.showError('Local test user mode is only available on localhost or file previews.');
+      return;
+    }
+
+    localTestModeActive = true;
+    appUser = { ...LOCAL_TEST_USER };
+    currentUser = {
+      id: LOCAL_TEST_USER.id,
+      email: LOCAL_TEST_USER.email,
+      user_metadata: {
+        full_name: LOCAL_TEST_USER.fullName
+      }
+    };
+    currentSession = null;
+
+    await hydrateAuthenticatedState();
+    modal.close();
+    switchSection('dashboard');
+  }
+
+  // ==========================================
+  // UI SECTION MANAGEMENT
+  // ==========================================
+
+  function switchSection(section) {
+    document.getElementById('dashboardSection').classList.add('hidden');
+    document.getElementById('estimatorSection').classList.add('hidden');
+    document.querySelectorAll('[data-section-link]').forEach((link) => {
+      const isActive = link.dataset.sectionLink === section;
+      link.classList.toggle('active', isActive);
+      if (isActive) {
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    if (section === 'dashboard') {
+      document.getElementById('dashboardSection').classList.remove('hidden');
+    } else if (section === 'estimator') {
+      document.getElementById('estimatorSection').classList.remove('hidden');
+    }
+  }
+
+  function navigateToSection(section) {
+    switchSection(section);
+
+    const targetHash = section === 'estimator' ? '#estimator' : '#dashboard';
+    if (window.location.hash !== targetHash) {
+      history.pushState(null, '', targetHash);
+    }
+  }
+
+  function applyRouteAction() {
+    const action = window.location.hash.replace(/^#/, '').toLowerCase();
+
+    if (action === 'estimator') {
+      switchSection('estimator');
+      return;
+    }
+
+    switchSection('dashboard');
+
+    if (action === 'signin') {
+      modal.open();
+    } else if (action === 'signup') {
+      modal.open();
+      modal.switchTab('signup');
+    }
+  }
+
+  function formatEstimateCurrency(value) {
+    return '$' + value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function getEstimatorPrompt() {
+    const projectName = document.getElementById('estimatorProjectName').value.trim() || 'Untitled Construction Estimate';
+    const materialCategory = document.getElementById('materialCategory');
+    const categoryLabel = materialCategory.options[materialCategory.selectedIndex]?.text || 'Not selected';
+    const quantity = parseFloat(document.getElementById('estimatorQuantity').value) || 0;
+    const price = parseFloat(document.getElementById('estimatorPrice').value) || 0;
+    const labor = parseFloat(document.getElementById('estimatorLabor').value) || 0;
+    const hourlyRate = parseFloat(document.getElementById('estimatorHourlyRate').value) || 0;
+    const materialCost = quantity * price;
+    const laborCost = labor * hourlyRate;
+    const subtotal = materialCost + laborCost;
+    const contingency = subtotal * 0.15;
+    const total = subtotal + contingency;
+
+    return [
+      'Project: ' + projectName,
+      'Material Category: ' + categoryLabel,
+      'Quantity: ' + quantity,
+      'Unit Price: ' + formatEstimateCurrency(price),
+      'Material Cost: ' + formatEstimateCurrency(materialCost),
+      'Labor Hours: ' + labor,
+      'Hourly Rate: ' + formatEstimateCurrency(hourlyRate),
+      'Labor Cost: ' + formatEstimateCurrency(laborCost),
+      'Contingency (15%): ' + formatEstimateCurrency(contingency),
+      'Total Estimate: ' + formatEstimateCurrency(total),
+      '',
+      'Review this construction estimate. Identify missing scope, risky assumptions, likely quantity or pricing errors, and recommended follow-up questions before I send this estimate to a client.'
+    ].join('\n');
+  }
+
+  function syncEstimatorPrompt() {
+    const preview = document.getElementById('estimatePromptPreview');
+    if (preview) preview.value = getEstimatorPrompt();
+  }
+
+  function calculateEstimate() {
+    const quantity = parseFloat(document.getElementById('estimatorQuantity').value) || 0;
+    const price = parseFloat(document.getElementById('estimatorPrice').value) || 0;
+    const labor = parseFloat(document.getElementById('estimatorLabor').value) || 0;
+    const hourlyRate = parseFloat(document.getElementById('estimatorHourlyRate').value) || 0;
+
+    const materialCost = quantity * price;
+    const laborCost = labor * hourlyRate;
+    const subtotal = materialCost + laborCost;
+    const contingency = subtotal * 0.15;
+    const total = subtotal + contingency;
+
+    document.getElementById('summaryMaterialCost').textContent = formatEstimateCurrency(materialCost);
+    document.getElementById('summaryLaborCost').textContent = formatEstimateCurrency(laborCost);
+    document.getElementById('summaryContingency').textContent = formatEstimateCurrency(contingency);
+    document.getElementById('summaryTotalEstimate').textContent = formatEstimateCurrency(total);
+
+    syncEstimatorPrompt();
+  }
+
+  async function copyEstimatorPrompt() {
+    const status = document.getElementById('estimatorCopyStatus');
+    const text = getEstimatorPrompt();
+
+    try {
+      await navigator.clipboard.writeText(text);
+      status.textContent = 'Prompt copied. Paste it into the Construction Estimation GPT.';
+    } catch (error) {
+      const fallback = document.createElement('textarea');
+      fallback.value = text;
+      fallback.setAttribute('readonly', '');
+      fallback.style.position = 'absolute';
+      fallback.style.left = '-9999px';
+      document.body.appendChild(fallback);
+      fallback.select();
+      document.execCommand('copy');
+      document.body.removeChild(fallback);
+      status.textContent = 'Prompt copied. Paste it into the Construction Estimation GPT.';
+    }
+  }
+
+  // ==========================================
+  // EVENT LISTENERS - AUTH MODAL
+  // ==========================================
+
+  document.getElementById('authModalCloseBtn').addEventListener('click', () => modal.close());
+  document.getElementById('authModalBackdrop').addEventListener('click', () => modal.close());
+
+  document.getElementById('signInTab').addEventListener('click', () => modal.switchTab('signin'));
+  document.getElementById('signUpTab').addEventListener('click', () => modal.switchTab('signup'));
+  document.getElementById('switchToSignUpBtn').addEventListener('click', () => modal.switchTab('signup'));
+  document.getElementById('switchToSignInBtn').addEventListener('click', () => modal.switchTab('signin'));
+
+  document.getElementById('signInForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const email = document.getElementById('signInEmail').value;
+    const password = document.getElementById('signInPassword').value;
+    auth.signIn(email, password);
+  });
+
+  document.getElementById('signUpForm').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fullName = document.getElementById('signUpName').value;
+    const email = document.getElementById('signUpEmail').value;
+    const password = document.getElementById('signUpPassword').value;
+    const confirmPassword = document.getElementById('signUpConfirmPassword').value;
+    auth.signUp(email, password, confirmPassword, fullName);
+  });
+
+  document.getElementById('localTestUserBtn').addEventListener('click', () => {
+    useLocalTestUser();
+  });
+
+  // ==========================================
+  // EVENT LISTENERS - USER MENU
+  // ==========================================
+
+  const userAvatarBtn = document.getElementById('userAvatarBtn');
+  const userDropdown = document.getElementById('userDropdown');
+
+  if (userAvatarBtn) {
+    userAvatarBtn.addEventListener('click', () => {
+      const isHidden = userDropdown.classList.contains('hidden');
+      userDropdown.classList.toggle('hidden');
+      userAvatarBtn.setAttribute('aria-expanded', !isHidden);
+    });
+  }
+
+  document.addEventListener('click', (e) => {
+    if (userAvatarBtn && !userAvatarBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+      userDropdown.classList.add('hidden');
+      userAvatarBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  document.getElementById('signOutBtn').addEventListener('click', () => {
+    auth.signOut();
+  });
+
+  document.addEventListener('auth-state-changed', async (event) => {
+    if (event.detail?.event === 'SIGNED_OUT') {
+      localTestModeActive = false;
+      appUser = null;
+      await hydrateAuthenticatedState();
+      return;
+    }
+
+    if (event.detail?.user) {
+      appUser = {
+        id: event.detail.user.id,
+        email: event.detail.user.email,
+        fullName: event.detail.user.user_metadata?.full_name || event.detail.user.email.split('@')[0],
+        membership: 'free'
+      };
+      await hydrateAuthenticatedState();
+      await maybeHandleCheckoutReturn();
+    }
+  });
+
+  // ==========================================
+  // INITIALIZATION
+  // ==========================================
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    setLocalTestUserPanelVisibility();
+    applyRouteAction();
+    calculateEstimate();
+    await window.WorkBidsPro.ready;
+
+    if (window.WorkBidsPro && window.WorkBidsPro.supabase) {
+      window.WorkBidsPro.supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
+          appUser = {
+            id: session.user.id,
+            email: session.user.email,
+            fullName: session.user.user_metadata?.full_name || session.user.email.split('@')[0],
+            membership: 'free'
+          };
+          hydrateAuthenticatedState().then(() => maybeHandleCheckoutReturn());
+        } else {
+          auth.updateUIState();
+        }
+      });
+    } else {
+      auth.updateUIState();
+    }
+  });
+
+  window.addEventListener('hashchange', applyRouteAction);
+
+  console.log('✓ WorkBids Pro app initialized');
+</script>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "version": 2,
+  "public": true,
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "methods": ["OPTIONS"],
+      "dest": "/api/$1",
+      "headers": {
+        "Access-Control-Allow-Origin": "https://myworkbids.com",
+        "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "Content-Type, Authorization, stripe-signature",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      }
+    },
+    { "src": "/api/create-checkout-session", "dest": "/api/create-checkout-session.js" },
+    { "src": "/api/confirm-checkout-session", "dest": "/api/confirm-checkout-session.js" },
+    { "src": "/api/health", "dest": "/api/health.js" },
+    { "src": "/api/config", "dest": "/api/config.js" },
+    { "src": "/api/manage-subscription", "dest": "/api/manage-subscription.js" },
+    { "src": "/api/webhook-stripe", "dest": "/api/webhook-stripe.js" },
+    { "src": "/api/create-request-payment", "dest": "/api/create-request-payment.js" },
+    { "src": "/api/confirm-request-payment", "dest": "/api/confirm-request-payment.js" },
+    { "src": "/api/webhook-connect", "dest": "/api/webhook-connect.js" },
+    { "src": "/api/submit-request", "dest": "/api/submit-request.js" },
+    { "src": "/api/get-requests", "dest": "/api/get-requests.js" },
+    { "src": "/api/get-agencies", "dest": "/api/get-agencies.js" },
+    { "src": "/api/get-usage", "dest": "/api/get-usage.js" },
+    { "src": "/api/track-anonymous", "dest": "/api/track-anonymous.js" },
+    { "src": "/api/get-profile", "dest": "/api/get-profile.js" },
+    { "src": "/api/update-profile", "dest": "/api/update-profile.js" },
+    { "src": "/blog/?", "dest": "/blog/index.html" },
+    { "src": "/blog/styles.css", "dest": "/blog/styles.css" },
+    { "src": "/blog/([^/.]+)/?", "dest": "/blog/$1.html" },
+    { "src": "/robots.txt", "dest": "/robots.txt" },
+    { "src": "/sitemap.xml", "dest": "/sitemap-blog.xml" },
+    { "src": "/sitemap-blog.xml", "dest": "/sitemap-blog.xml" },
+    {
+      "src": "/",
+      "dest": "/app.html",
+      "headers": {
+        "Access-Control-Allow-Origin": "https://myworkbids.com",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/app.html",
+      "headers": {
+        "Access-Control-Allow-Origin": "https://myworkbids.com",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "DENY",
+        "Permissions-Policy": "camera=(), microphone=(), geolocation=()"
+      }
+    }
+  ]
+}

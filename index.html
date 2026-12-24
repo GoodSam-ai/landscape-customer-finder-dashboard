@@ -1,0 +1,1466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Work Bids — AI-Powered Bidding Platform</title>
+<meta name="description" content="AI-powered platform for freelancers and small businesses to bid on projects, manage contracts, and negotiate prices.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+<style>
+/* ══════════════════════════════════════════════
+   RESET & VARIABLES
+   ══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --primary: #2658F6;
+  --primary-hover: #1e4ad4;
+  --primary-light: #EBF2FF;
+  --primary-subtle: #F0F4FF;
+  --accent: #FF9C33;
+  --accent-light: #FFF3E0;
+  --bg: #F5F7FA;
+  --surface: #FFFFFF;
+  --text: #1F2937;
+  --text-secondary: #6B7280;
+  --text-tertiary: #9CA3AF;
+  --border: #E5E7EB;
+  --border-light: #F3F4F6;
+  --success: #10B981;
+  --success-light: #ECFDF5;
+  --warning: #F59E0B;
+  --warning-light: #FFFBEB;
+  --danger: #EF4444;
+  --danger-light: #FEF2F2;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.07), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.04);
+  --sidebar-w: 260px;
+  --topbar-h: 64px;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration: 0.2s;
+}
+html { font-size: 16px; scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+a { color: var(--primary); text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, select, textarea { font-family: inherit; font-size: 0.875rem; color: var(--text); }
+::selection { background: var(--primary-light); color: var(--primary); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ══════════════════════════════════════════════
+   LAYOUT
+   ══════════════════════════════════════════════ */
+.app { display: flex; min-height: 100vh; }
+
+/* ══════════════════════════════════════════════
+   SIDEBAR
+   ══════════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 100;
+  transition: transform 0.3s var(--ease);
+}
+.sidebar-header {
+  height: var(--topbar-h);
+  display: flex; align-items: center;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+  gap: 10px; flex-shrink: 0;
+}
+.sidebar-logo {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--primary), #4F46E5);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 15px;
+  box-shadow: 0 2px 8px rgba(38,88,246,0.3);
+}
+.sidebar-brand { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+.sidebar-brand span { color: var(--primary); }
+
+.sidebar-nav { flex: 1; padding: 12px; overflow-y: auto; }
+.nav-section-label {
+  font-size: 0.675rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--text-tertiary);
+  padding: 20px 12px 6px;
+}
+.nav-section-label:first-child { padding-top: 8px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: var(--radius);
+  color: var(--text-secondary); font-size: 0.875rem; font-weight: 500;
+  transition: all var(--duration) var(--ease);
+  width: 100%; text-align: left; margin-bottom: 2px;
+}
+.nav-item:hover { background: var(--bg); color: var(--text); }
+.nav-item.active {
+  background: var(--primary-light); color: var(--primary); font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+.nav-item .badge {
+  margin-left: auto; background: var(--accent); color: white;
+  font-size: 0.7rem; font-weight: 600; padding: 2px 8px;
+  border-radius: 10px; min-width: 22px; text-align: center;
+}
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--border); flex-shrink: 0; }
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px; border-radius: var(--radius);
+  transition: background var(--duration) var(--ease); cursor: pointer;
+}
+.user-card:hover { background: var(--bg); }
+.user-avatar {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), #7c3aed);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 600; font-size: 0.8rem; flex-shrink: 0;
+}
+.user-info { overflow: hidden; flex: 1; }
+.user-name { font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-role { font-size: 0.75rem; color: var(--text-tertiary); }
+
+/* ══════════════════════════════════════════════
+   MAIN & TOPBAR
+   ══════════════════════════════════════════════ */
+.main {
+  flex: 1; margin-left: var(--sidebar-w);
+  display: flex; flex-direction: column; min-height: 100vh;
+}
+.topbar {
+  height: var(--topbar-h); background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 24px; gap: 16px;
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.mobile-toggle {
+  display: none; width: 40px; height: 40px;
+  align-items: center; justify-content: center;
+  border-radius: var(--radius);
+  transition: background var(--duration) var(--ease);
+}
+.mobile-toggle:hover { background: var(--bg); }
+.page-title { font-size: 1.25rem; font-weight: 700; white-space: nowrap; }
+
+/* Search */
+.topbar-search {
+  flex: 1; max-width: 440px; position: relative; margin-left: 24px;
+}
+.topbar-search input {
+  width: 100%; padding: 9px 40px 9px 38px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--bg); outline: none;
+  transition: all var(--duration) var(--ease);
+}
+.topbar-search input:focus {
+  border-color: var(--primary); background: white;
+  box-shadow: 0 0 0 3px rgba(38,88,246,0.1);
+}
+.topbar-search .search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-tertiary); pointer-events: none;
+}
+.topbar-search .search-icon svg { width: 16px; height: 16px; }
+.topbar-search .search-shortcut {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 0.7rem; color: var(--text-tertiary);
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 2px 6px; border-radius: 4px; font-weight: 500;
+  pointer-events: none;
+}
+/* Search dropdown */
+.search-dropdown {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-xl);
+  z-index: 60; max-height: 340px; overflow-y: auto;
+  display: none;
+}
+.search-dropdown.show { display: block; animation: dropIn 0.15s ease; }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+.search-section-label { padding: 8px 14px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); background: var(--bg); }
+.search-result {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; cursor: pointer;
+  transition: background var(--duration) var(--ease);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.85rem;
+}
+.search-result:last-child { border-bottom: none; }
+.search-result:hover, .search-result.focused { background: var(--primary-subtle); }
+.search-result-icon { width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.search-result-icon svg { width: 14px; height: 14px; }
+.search-result-title { font-weight: 500; }
+.search-result-sub { font-size: 0.75rem; color: var(--text-tertiary); margin-left: auto; white-space: nowrap; }
+.search-empty { padding: 20px 14px; text-align: center; font-size: 0.85rem; color: var(--text-tertiary); }
+
+.topbar-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.icon-btn {
+  width: 40px; height: 40px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius); color: var(--text-secondary);
+  position: relative; transition: all var(--duration) var(--ease);
+}
+.icon-btn:hover { background: var(--bg); color: var(--text); }
+.icon-btn .notif-dot {
+  position: absolute; top: 8px; right: 8px;
+  width: 8px; height: 8px; background: var(--danger);
+  border-radius: 50%; border: 2px solid var(--surface);
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+.icon-btn svg { width: 20px; height: 20px; }
+
+.content { flex: 1; padding: 24px; max-width: 1280px; width: 100%; margin: 0 auto; }
+
+/* ══════════════════════════════════════════════
+   PAGE TRANSITIONS
+   ══════════════════════════════════════════════ */
+.page { display: none; }
+.page.active { display: block; animation: pageIn 0.25s ease forwards; }
+@keyframes pageIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ══════════════════════════════════════════════
+   STATS
+   ══════════════════════════════════════════════ */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 16px; margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--surface); border-radius: var(--radius);
+  padding: 20px 24px; box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between;
+  transition: box-shadow var(--duration) var(--ease), transform var(--duration) var(--ease);
+}
+.stat-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.stat-value { font-size: 1.75rem; font-weight: 700; line-height: 1.2; margin-top: 4px; }
+.stat-label { font-size: 0.8rem; color: var(--text-secondary); font-weight: 500; }
+.stat-change {
+  font-size: 0.75rem; font-weight: 600; margin-top: 6px;
+  display: inline-flex; align-items: center; gap: 2px;
+  padding: 2px 6px; border-radius: 4px;
+}
+.stat-change.up { color: var(--success); background: var(--success-light); }
+.stat-change.down { color: var(--danger); background: var(--danger-light); }
+.stat-icon {
+  width: 44px; height: 44px; border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.stat-icon svg { width: 22px; height: 22px; }
+
+/* ══════════════════════════════════════════════
+   CARDS
+   ══════════════════════════════════════════════ */
+.card {
+  background: var(--surface); border-radius: var(--radius);
+  box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-header {
+  padding: 16px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.card-header h3 { font-size: 0.95rem; font-weight: 600; }
+.card-body { padding: 24px; }
+
+/* ══════════════════════════════════════════════
+   BUTTONS
+   ══════════════════════════════════════════════ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 16px; font-size: 0.85rem; font-weight: 600;
+  border-radius: var(--radius); transition: all var(--duration) var(--ease);
+  white-space: nowrap; user-select: none;
+}
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--primary); color: white; box-shadow: 0 1px 2px rgba(38,88,246,0.3); }
+.btn-primary:hover { background: var(--primary-hover); box-shadow: 0 2px 8px rgba(38,88,246,0.35); }
+.btn-secondary { border: 1.5px solid var(--primary); color: var(--primary); background: white; }
+.btn-secondary:hover { background: var(--primary-light); }
+.btn-ghost { color: var(--text-secondary); }
+.btn-ghost:hover { background: var(--bg); color: var(--text); }
+.btn-sm { padding: 6px 12px; font-size: 0.8rem; }
+.btn svg { width: 16px; height: 16px; }
+
+/* ══════════════════════════════════════════════
+   TAGS
+   ══════════════════════════════════════════════ */
+.tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; font-size: 0.75rem; font-weight: 600; border-radius: 20px;
+}
+.tag-blue { background: var(--primary-light); color: var(--primary); }
+.tag-orange { background: var(--accent-light); color: #B45309; }
+.tag-green { background: var(--success-light); color: #047857; }
+.tag-red { background: var(--danger-light); color: var(--danger); }
+.tag-gray { background: #F3F4F6; color: var(--text-secondary); }
+
+/* ══════════════════════════════════════════════
+   TABLES
+   ══════════════════════════════════════════════ */
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  text-align: left; padding: 10px 16px;
+  font-size: 0.75rem; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--text-tertiary); border-bottom: 1px solid var(--border);
+  white-space: nowrap; background: var(--bg);
+  position: sticky; top: 0;
+}
+td { padding: 14px 16px; border-bottom: 1px solid var(--border-light); font-size: 0.875rem; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr { transition: background var(--duration) var(--ease); }
+tbody tr:hover td { background: var(--primary-subtle); }
+
+.project-title-cell { display: flex; align-items: center; gap: 12px; }
+.project-icon {
+  width: 38px; height: 38px; border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.project-icon svg { width: 18px; height: 18px; }
+.project-name { font-weight: 600; color: var(--text); }
+.project-client { font-size: 0.8rem; color: var(--text-tertiary); }
+.amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ══════════════════════════════════════════════
+   FILTER BAR
+   ══════════════════════════════════════════════ */
+.filter-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-bar select, .filter-bar input[type="text"] {
+  padding: 8px 12px; border: 1px solid var(--border);
+  border-radius: var(--radius); background: white; outline: none;
+  transition: all var(--duration) var(--ease);
+}
+.filter-bar select:focus, .filter-bar input[type="text"]:focus {
+  border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38,88,246,0.1);
+}
+
+/* ══════════════════════════════════════════════
+   PROJECT CARDS
+   ══════════════════════════════════════════════ */
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; }
+.project-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); padding: 24px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.25s ease, transform 0.2s ease, border-color 0.2s ease;
+  display: flex; flex-direction: column;
+}
+.project-card:hover { box-shadow: var(--shadow-lg); transform: translateY(-2px); border-color: var(--primary-light); }
+.project-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.project-card-title { font-weight: 600; font-size: 1rem; line-height: 1.4; }
+.project-card-budget { font-weight: 700; color: var(--primary); font-size: 0.95rem; white-space: nowrap; }
+.project-card-desc {
+  font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6;
+  margin-bottom: 16px; flex: 1;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.project-card-meta { display: flex; align-items: center; gap: 14px; font-size: 0.8rem; color: var(--text-tertiary); margin-bottom: 14px; flex-wrap: wrap; }
+.project-card-meta span { display: inline-flex; align-items: center; gap: 4px; }
+.project-card-meta svg { width: 14px; height: 14px; }
+.project-card-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+.project-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border-light); }
+
+.urgency { font-size: 0.75rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+.urgency.urgent { background: var(--danger-light); color: var(--danger); }
+.urgency.soon { background: var(--warning-light); color: var(--warning); }
+.urgency.relaxed { background: var(--success-light); color: var(--success); }
+
+.match-score { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; }
+.match-bar { width: 48px; height: 6px; background: #E5E7EB; border-radius: 3px; overflow: hidden; }
+.match-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+/* ══════════════════════════════════════════════
+   CONTRACTS
+   ══════════════════════════════════════════════ */
+.contract-list { display: flex; flex-direction: column; gap: 12px; }
+.contract-item {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 20px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm); transition: all var(--duration) var(--ease);
+}
+.contract-item:hover { box-shadow: var(--shadow-md); border-color: var(--primary-light); }
+.contract-status-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.contract-info { flex: 1; min-width: 0; }
+.contract-name { font-weight: 600; font-size: 0.9rem; }
+.contract-detail { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.contract-right { text-align: right; flex-shrink: 0; }
+.contract-amount { font-weight: 700; font-size: 1rem; }
+.contract-date { font-size: 0.78rem; color: var(--text-tertiary); margin-top: 2px; }
+.contract-progress { margin-top: 8px; }
+.contract-progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; width: 180px; max-width: 100%; }
+.contract-progress-fill { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+.contract-progress-label { font-size: 0.7rem; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ══════════════════════════════════════════════
+   CALENDAR
+   ══════════════════════════════════════════════ */
+.calendar-grid {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  gap: 1px; background: var(--border);
+  border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;
+}
+.cal-header { background: var(--bg); padding: 10px; font-size: 0.75rem; font-weight: 600; color: var(--text-tertiary); text-align: center; text-transform: uppercase; }
+.cal-day {
+  background: var(--surface); min-height: 100px; padding: 8px; font-size: 0.8rem;
+  transition: background var(--duration) var(--ease);
+}
+.cal-day:hover { background: var(--primary-subtle); }
+.cal-day.other-month { background: #FAFBFC; color: var(--text-tertiary); }
+.cal-day.other-month:hover { background: #F5F6F8; }
+.cal-day.today { background: var(--primary-subtle); }
+.cal-day.today .cal-num {
+  background: var(--primary); color: white;
+  width: 26px; height: 26px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+}
+.cal-num { font-weight: 600; font-size: 0.8rem; display: inline-block; margin-bottom: 4px; }
+.cal-event {
+  font-size: 0.7rem; padding: 3px 6px; border-radius: 4px;
+  margin-bottom: 2px; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; font-weight: 500; cursor: pointer;
+  transition: opacity var(--duration) var(--ease);
+}
+.cal-event:hover { opacity: 0.8; }
+.cal-event.blue { background: var(--primary-light); color: var(--primary); }
+.cal-event.orange { background: var(--accent-light); color: #B45309; }
+.cal-event.green { background: var(--success-light); color: #047857; }
+
+.calendar-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.calendar-nav h3 { font-size: 1.1rem; font-weight: 700; min-width: 180px; }
+
+.cal-upcoming { margin-top: 20px; }
+.cal-upcoming-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 12px; }
+.cal-upcoming-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: 8px; transition: all var(--duration) var(--ease);
+}
+.cal-upcoming-item:hover { border-color: var(--primary-light); box-shadow: var(--shadow-sm); }
+.cal-upcoming-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cal-upcoming-text { font-size: 0.85rem; font-weight: 500; }
+.cal-upcoming-date { font-size: 0.75rem; color: var(--text-tertiary); margin-left: auto; white-space: nowrap; }
+
+/* ══════════════════════════════════════════════
+   GRID LAYOUTS
+   ══════════════════════════════════════════════ */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+.grid-calendar { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+
+/* ══════════════════════════════════════════════
+   MODALS — proper animation via visibility + opacity
+   ══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.4); backdrop-filter: blur(4px);
+  z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.modal-overlay.show { opacity: 1; visibility: visible; }
+.modal {
+  background: var(--surface); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl); width: 100%; max-width: 540px;
+  max-height: 85vh; overflow-y: auto;
+  transform: translateY(10px) scale(0.98);
+  transition: transform 0.25s var(--ease);
+}
+.modal-overlay.show .modal { transform: translateY(0) scale(1); }
+.modal-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; background: var(--surface); z-index: 1;
+}
+.modal-header h3 { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.modal-header h3 svg { width: 18px; height: 18px; color: var(--primary); }
+.modal-body { padding: 24px; }
+.modal-footer {
+  display: flex; justify-content: flex-end; gap: 10px;
+  padding: 16px 24px; border-top: 1px solid var(--border);
+  background: var(--bg); border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  position: sticky; bottom: 0;
+}
+.form-group { margin-bottom: 16px; }
+.form-group:last-child { margin-bottom: 0; }
+.form-label { display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+.form-input {
+  width: 100%; padding: 10px 14px;
+  border: 1px solid var(--border); border-radius: var(--radius);
+  outline: none; transition: all var(--duration) var(--ease); background: white;
+}
+.form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(38,88,246,0.1); }
+textarea.form-input { min-height: 80px; resize: vertical; }
+
+/* ══════════════════════════════════════════════
+   AI BANNER
+   ══════════════════════════════════════════════ */
+.ai-banner {
+  background: linear-gradient(135deg, #2658F6 0%, #4F46E5 50%, #7c3aed 100%);
+  border-radius: var(--radius-lg); padding: 24px; color: white;
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 24px; position: relative; overflow: hidden;
+}
+.ai-banner::before {
+  content: ''; position: absolute; top: -50%; right: -20%;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.ai-banner-icon {
+  width: 48px; height: 48px;
+  background: rgba(255,255,255,0.2); border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; backdrop-filter: blur(4px);
+}
+.ai-banner-icon svg { width: 24px; height: 24px; }
+.ai-banner-text { flex: 1; position: relative; }
+.ai-banner-text h3 { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+.ai-banner-text p { font-size: 0.85rem; opacity: 0.9; line-height: 1.5; }
+.ai-banner .btn { background: white; color: var(--primary); flex-shrink: 0; position: relative; }
+.ai-banner .btn:hover { background: #f0f0f0; }
+
+/* ══════════════════════════════════════════════
+   TOAST NOTIFICATIONS
+   ══════════════════════════════════════════════ */
+.toast-container {
+  position: fixed; bottom: 24px; right: 24px; z-index: 500;
+  display: flex; flex-direction: column; gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--text); color: white;
+  padding: 12px 20px; border-radius: var(--radius);
+  font-size: 0.85rem; font-weight: 500; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 10px;
+  pointer-events: auto; max-width: 380px;
+  animation: toastIn 0.35s ease, toastOut 0.3s ease 3.5s forwards;
+}
+.toast svg { width: 18px; height: 18px; flex-shrink: 0; }
+.toast.success { background: #065F46; }
+.toast.error { background: #991B1B; }
+.toast.info { background: #1E3A5F; }
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; transform: translateY(-8px); } }
+
+/* ══════════════════════════════════════════════
+   NOTIFICATION PANEL
+   ══════════════════════════════════════════════ */
+.notif-panel {
+  position: absolute; top: calc(100% + 8px); right: 0;
+  width: 360px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl); z-index: 60;
+  opacity: 0; visibility: hidden;
+  transform: translateY(-4px);
+  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+  overflow: hidden;
+}
+.notif-panel.show { opacity: 1; visibility: visible; transform: translateY(0); }
+.notif-panel-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.notif-panel-header h4 { font-size: 0.9rem; font-weight: 600; }
+.notif-list { max-height: 320px; overflow-y: auto; }
+.notif-item {
+  display: flex; gap: 12px; padding: 12px 16px;
+  border-bottom: 1px solid var(--border-light);
+  transition: background var(--duration) var(--ease); cursor: pointer;
+}
+.notif-item:hover { background: var(--bg); }
+.notif-item:last-child { border-bottom: none; }
+.notif-item-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.notif-item-text { font-size: 0.83rem; line-height: 1.45; }
+.notif-item-time { font-size: 0.72rem; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ══════════════════════════════════════════════
+   EMPTY STATE
+   ══════════════════════════════════════════════ */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-state-icon {
+  width: 64px; height: 64px; margin: 0 auto 16px;
+  background: var(--bg); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+}
+.empty-state-icon svg { width: 28px; height: 28px; color: var(--text-tertiary); }
+.empty-state h3 { font-weight: 600; font-size: 1rem; margin-bottom: 6px; }
+.empty-state p { font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 20px; max-width: 320px; margin-left: auto; margin-right: auto; }
+
+/* ══════════════════════════════════════════════
+   SIDEBAR OVERLAY (mobile)
+   ══════════════════════════════════════════════ */
+.sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99; }
+
+/* ══════════════════════════════════════════════
+   ACTIVITY FEED
+   ══════════════════════════════════════════════ */
+.activity-item {
+  display: flex; gap: 12px; padding: 12px 0;
+  border-bottom: 1px solid var(--border-light);
+  transition: opacity var(--duration) var(--ease);
+}
+.activity-item.read { opacity: 0.55; }
+.activity-item:last-child { border-bottom: none; }
+.activity-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.activity-text { font-size: 0.85rem; line-height: 1.5; }
+.activity-time { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px; }
+
+/* ══════════════════════════════════════════════
+   BID DETAIL SLIDE-OVER
+   ══════════════════════════════════════════════ */
+.slideover-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.3); backdrop-filter: blur(2px);
+  z-index: 200;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+}
+.slideover-overlay.show { opacity: 1; visibility: visible; }
+.slideover {
+  position: fixed; top: 0; right: 0; bottom: 0;
+  width: 480px; max-width: 90vw;
+  background: var(--surface); box-shadow: var(--shadow-xl);
+  z-index: 201; transform: translateX(100%);
+  transition: transform 0.3s var(--ease);
+  display: flex; flex-direction: column;
+}
+.slideover.show { transform: translateX(0); }
+.slideover-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px 24px; border-bottom: 1px solid var(--border); flex-shrink: 0;
+}
+.slideover-header h3 { font-size: 1.05rem; font-weight: 700; }
+.slideover-body { flex: 1; overflow-y: auto; padding: 24px; }
+.slideover-section { margin-bottom: 24px; }
+.slideover-section h4 { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-tertiary); margin-bottom: 8px; }
+.slideover-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--border-light); font-size: 0.875rem; }
+.slideover-row:last-child { border-bottom: none; }
+.slideover-row .label { color: var(--text-secondary); }
+.slideover-row .value { font-weight: 600; }
+.slideover-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: flex-end; flex-shrink: 0; background: var(--bg); }
+
+/* ══════════════════════════════════════════════
+   AI GENERATING ANIMATION
+   ══════════════════════════════════════════════ */
+.ai-generating {
+  display: flex; align-items: center; gap: 10px;
+  padding: 16px; background: var(--primary-subtle);
+  border-radius: var(--radius); font-size: 0.85rem;
+  color: var(--primary); font-weight: 500;
+}
+.ai-dots { display: flex; gap: 3px; }
+.ai-dots span {
+  width: 6px; height: 6px; background: var(--primary);
+  border-radius: 50%; animation: aiDot 1.2s infinite;
+}
+.ai-dots span:nth-child(2) { animation-delay: 0.2s; }
+.ai-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes aiDot { 0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); } 30% { opacity: 1; transform: scale(1.1); } }
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2 { grid-template-columns: 1fr; }
+  .grid-calendar { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-overlay.show { display: block; }
+  .main { margin-left: 0; }
+  .mobile-toggle { display: flex; }
+  .topbar-search { display: none; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .project-grid { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+  .contract-item { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .contract-right { text-align: left; display: flex; align-items: center; gap: 12px; width: 100%; }
+  .contract-date { margin-top: 0; }
+  .contract-progress-bar { width: 100%; }
+  .cal-day { min-height: 60px; padding: 4px; }
+  .cal-event { font-size: 0.6rem; padding: 2px 4px; }
+  .ai-banner { flex-direction: column; text-align: center; }
+  .ai-banner .btn { margin-left: 0; }
+  .notif-panel { width: 300px; right: -40px; }
+  .toast-container { bottom: 16px; right: 16px; left: 16px; }
+  .toast { max-width: 100%; }
+}
+@media (max-width: 480px) {
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-bar select, .filter-bar input[type="text"] { width: 100%; }
+  .stats-grid { grid-template-columns: 1fr; }
+  .project-card-header { flex-direction: column; gap: 4px; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+  <!-- ════ SIDEBAR ════ -->
+  <aside class="sidebar" id="sidebar" role="navigation" aria-label="Main navigation">
+    <div class="sidebar-header">
+      <div class="sidebar-logo" aria-hidden="true">W</div>
+      <div class="sidebar-brand">My Work <span>Bids</span></div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label" aria-hidden="true">Main</div>
+      <button class="nav-item active" data-page="dashboard" onclick="navigateTo('dashboard')" aria-current="page">
+        <i data-lucide="layout-dashboard"></i> Dashboard
+      </button>
+      <button class="nav-item" data-page="find" onclick="navigateTo('find')">
+        <i data-lucide="search"></i> Find Projects <span class="badge" id="projectBadge">6</span>
+      </button>
+      <button class="nav-item" data-page="bids" onclick="navigateTo('bids')">
+        <i data-lucide="file-text"></i> My Bids
+      </button>
+      <button class="nav-item" data-page="contracts" onclick="navigateTo('contracts')">
+        <i data-lucide="shield-check"></i> Contracts
+      </button>
+      <button class="nav-item" data-page="calendar" onclick="navigateTo('calendar')">
+        <i data-lucide="calendar"></i> Calendar
+      </button>
+      <div class="nav-section-label" aria-hidden="true">Tools</div>
+      <button class="nav-item" onclick="openModal('aiModal')">
+        <i data-lucide="sparkles"></i> AI Proposal Writer
+      </button>
+      <button class="nav-item" onclick="showToast('Analytics coming soon!','info')">
+        <i data-lucide="bar-chart-3"></i> Analytics
+      </button>
+      <button class="nav-item" onclick="showToast('Settings coming soon!','info')">
+        <i data-lucide="settings"></i> Settings
+      </button>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-card" onclick="showToast('Profile settings coming soon!','info')">
+        <div class="user-avatar">DL</div>
+        <div class="user-info">
+          <div class="user-name">Douglas Liles</div>
+          <div class="user-role">Professional Plan</div>
+        </div>
+        <i data-lucide="chevron-right" style="width:14px;height:14px;color:var(--text-tertiary);flex-shrink:0;"></i>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ════ MAIN ════ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="mobile-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
+          <i data-lucide="menu"></i>
+        </button>
+        <h1 class="page-title" id="pageTitle">Dashboard</h1>
+      </div>
+      <div class="topbar-search" role="search">
+        <span class="search-icon"><i data-lucide="search"></i></span>
+        <input type="text" id="globalSearch" placeholder="Search projects, bids, contracts…" aria-label="Search" autocomplete="off" oninput="handleSearch(this.value)" onfocus="handleSearch(this.value)" aria-expanded="false" aria-controls="searchDropdown">
+        <span class="search-shortcut">⌘K</span>
+        <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
+      </div>
+      <div class="topbar-actions">
+        <div style="position:relative;">
+          <button class="icon-btn" aria-label="Notifications" id="notifBtn" onclick="toggleNotifPanel()" aria-expanded="false" aria-controls="notifPanel">
+            <i data-lucide="bell"></i>
+            <span class="notif-dot" id="notifDot"></span>
+          </button>
+          <div class="notif-panel" id="notifPanel" role="menu">
+            <div class="notif-panel-header">
+              <h4>Notifications</h4>
+              <button class="btn btn-ghost btn-sm" onclick="clearNotifs()">Mark all read</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+          </div>
+        </div>
+        <button class="icon-btn" aria-label="Messages" onclick="showToast('Messages coming soon!','info')">
+          <i data-lucide="message-square"></i>
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('newBidModal')">
+          <i data-lucide="plus"></i> New Bid
+        </button>
+      </div>
+    </header>
+
+    <!-- ARIA live region for toast announcements -->
+    <div aria-live="polite" aria-atomic="true" id="ariaLive" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);"></div>
+
+    <div class="content">
+
+      <!-- ═══════ DASHBOARD ═══════ -->
+      <div class="page active" id="page-dashboard">
+        <div class="ai-banner">
+          <div class="ai-banner-icon"><i data-lucide="sparkles"></i></div>
+          <div class="ai-banner-text">
+            <h3>AI-Powered Proposal Generation</h3>
+            <p>Let our AI draft competitive bids tailored to each project's requirements and your track record.</p>
+          </div>
+          <button class="btn" onclick="openModal('aiModal')">Try It Now</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div><div class="stat-label">Active Bids</div><div class="stat-value">14</div><span class="stat-change up">↑ 23% this month</span></div><div class="stat-icon" style="background:var(--primary-light);color:var(--primary);"><i data-lucide="file-text"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Win Rate</div><div class="stat-value">68%</div><span class="stat-change up">↑ 5% vs last quarter</span></div><div class="stat-icon" style="background:var(--success-light);color:var(--success);"><i data-lucide="trophy"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Revenue Pipeline</div><div class="stat-value">$247K</div><span class="stat-change up">↑ 12% growth</span></div><div class="stat-icon" style="background:var(--accent-light);color:#B45309;"><i data-lucide="dollar-sign"></i></div></div>
+          <div class="stat-card"><div><div class="stat-label">Active Contracts</div><div class="stat-value">8</div><span class="stat-change down">↓ 1 expiring soon</span></div><div class="stat-icon" style="background:var(--danger-light);color:var(--danger);"><i data-lucide="shield-check"></i></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><h3>Recent Bid Activity</h3><button class="btn btn-ghost btn-sm" onclick="navigateTo('bids')">View All →</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Project</th><th>Bid Amount</th><th>Status</th><th>Submitted</th></tr></thead><tbody id="dashBidsBody"></tbody></table></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><h3>Activity Feed</h3><button class="btn btn-ghost btn-sm" onclick="markAllRead()">Mark All Read</button></div>
+            <div class="card-body" id="activityFeed"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══════ FIND PROJECTS ═══════ -->
+      <div class="page" id="page-find">
+        <div class="filter-bar">
+          <select aria-label="Category" id="filterCat" onchange="renderProjects()"><option value="">All Categories</option><option value="Web">Web Development</option><option value="Design">Design</option><option value="Mobile">Mobile</option><option value="AI">AI & Data</option><option value="Health">Healthcare</option></select>
+          <select aria-label="Budget range" id="filterBudget" onchange="renderProjects()"><option value="">Any Budget</option><option value="low">Under $40K</option><option value="mid">$40K – $70K</option><option value="high">$70K+</option></select>
+          <select aria-label="Sort by" id="filterSort" onchange="renderProjects()"><option value="match">Best Match</option><option value="deadline">Deadline: Soonest</option><option value="bids">Fewest Bids</option></select>
+          <div style="margin-left:auto;"><span style="font-size:0.85rem;color:var(--text-secondary);" id="projectCount">6 projects found</span></div>
+        </div>
+        <div class="project-grid" id="projectGrid"></div>
+        <div class="empty-state" id="projectsEmpty" style="display:none;">
+          <div class="empty-state-icon"><i data-lucide="search"></i></div>
+          <h3>No projects match your filters</h3>
+          <p>Try broadening your search or changing the category and budget filters.</p>
+          <button class="btn btn-secondary" onclick="resetProjectFilters()">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- ═══════ MY BIDS ═══════ -->
+      <div class="page" id="page-bids">
+        <div class="filter-bar">
+          <button class="btn btn-primary btn-sm" onclick="openModal('newBidModal')"><i data-lucide="plus"></i> New Bid</button>
+          <select aria-label="Status filter" id="bidStatusFilter" onchange="renderBids()"><option value="all">All Statuses</option><option value="submitted">Submitted</option><option value="review">Under Review</option><option value="won">Won</option><option value="lost">Lost</option><option value="draft">Draft</option></select>
+          <div style="margin-left:auto;font-size:0.85rem;color:var(--text-secondary);" id="bidsSummary"></div>
+        </div>
+        <div class="card" id="bidsCard">
+          <div class="table-wrap"><table><thead><tr><th>Project</th><th>Client</th><th>Bid Amount</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody id="bidsTableBody"></tbody></table></div>
+        </div>
+        <div class="empty-state" id="bidsEmpty" style="display:none;">
+          <div class="empty-state-icon"><i data-lucide="file-text"></i></div>
+          <h3>No bids found</h3>
+          <p>No bids match the selected filter. Try a different status or create a new bid.</p>
+          <button class="btn btn-primary" onclick="openModal('newBidModal')"><i data-lucide="plus"></i> New Bid</button>
+        </div>
+      </div>
+
+      <!-- ═══════ CONTRACTS ═══════ -->
+      <div class="page" id="page-contracts">
+        <div class="filter-bar">
+          <select aria-label="Contract status" id="contractFilter" onchange="renderContracts()"><option value="all">All Contracts</option><option value="active">Active</option><option value="pending">Pending Signature</option><option value="expiring">Expiring Soon</option><option value="completed">Completed</option></select>
+          <div style="margin-left:auto;font-size:0.85rem;color:var(--text-secondary);"><strong>Total Value:</strong> <span id="contractTotal" style="color:var(--text);font-weight:700;"></span></div>
+        </div>
+        <div class="contract-list" id="contractList"></div>
+        <div class="empty-state" id="contractsEmpty" style="display:none;">
+          <div class="empty-state-icon"><i data-lucide="file-text"></i></div>
+          <h3>No contracts found</h3>
+          <p>No contracts match the selected filter.</p>
+          <button class="btn btn-secondary" onclick="document.getElementById('contractFilter').value='all';renderContracts();">Show All</button>
+        </div>
+      </div>
+
+      <!-- ═══════ CALENDAR ═══════ -->
+      <div class="page" id="page-calendar">
+        <div class="grid-calendar">
+          <div>
+            <div class="calendar-nav">
+              <button class="icon-btn" onclick="changeMonth(-1)" aria-label="Previous month"><i data-lucide="chevron-left"></i></button>
+              <h3 id="calMonthYear"></h3>
+              <button class="icon-btn" onclick="changeMonth(1)" aria-label="Next month"><i data-lucide="chevron-right"></i></button>
+              <button class="btn btn-secondary btn-sm" onclick="goToday()">Today</button>
+            </div>
+            <div class="calendar-grid" id="calendarGrid" role="grid"></div>
+          </div>
+          <div class="cal-upcoming" id="calUpcoming"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+<!-- Slide-over -->
+<div class="slideover-overlay" id="slideOverlay" onclick="closeSlideOver()"></div>
+<div class="slideover" id="slideOver" role="dialog" aria-modal="true" aria-label="Bid details">
+  <div class="slideover-header"><h3 id="slideTitle">Bid Details</h3><button class="icon-btn" onclick="closeSlideOver()" aria-label="Close panel"><i data-lucide="x"></i></button></div>
+  <div class="slideover-body" id="slideBody"></div>
+  <div class="slideover-footer"><button class="btn btn-ghost" onclick="closeSlideOver()">Close</button><button class="btn btn-primary" onclick="showToast('Bid updated successfully!','success');closeSlideOver();">Save Changes</button></div>
+</div>
+
+<!-- AI Modal -->
+<div class="modal-overlay" id="aiModal" role="dialog" aria-modal="true" aria-label="AI Proposal Writer">
+  <div class="modal">
+    <div class="modal-header"><h3><i data-lucide="sparkles"></i> AI Proposal Writer</h3><button class="icon-btn" onclick="closeModal('aiModal')" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <div class="modal-body" id="aiModalBody">
+      <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:16px;line-height:1.6;">Our AI analyzes project requirements, your portfolio, and market rates to draft a competitive proposal.</p>
+      <div class="form-group"><label class="form-label">Project Title or URL</label><input class="form-input" type="text" id="aiProjectInput" placeholder="Paste a project link or enter a title…"></div>
+      <div class="form-group"><label class="form-label">Your Target Budget Range</label><div style="display:flex;gap:10px;"><input class="form-input" type="text" placeholder="Min ($)" style="flex:1;"><input class="form-input" type="text" placeholder="Max ($)" style="flex:1;"></div></div>
+      <div class="form-group"><label class="form-label">Key Selling Points</label><textarea class="form-input" placeholder="What makes you the best fit?"></textarea></div>
+      <div class="form-group"><label class="form-label">Tone</label><select class="form-input"><option>Professional &amp; Confident</option><option>Friendly &amp; Approachable</option><option>Technical &amp; Detailed</option><option>Concise &amp; Direct</option></select></div>
+    </div>
+    <div class="modal-footer" id="aiModalFooter"><button class="btn btn-ghost" onclick="closeModal('aiModal')">Cancel</button><button class="btn btn-primary" onclick="generateAIProposal()"><i data-lucide="sparkles"></i> Generate Proposal</button></div>
+  </div>
+</div>
+
+<!-- New Bid Modal -->
+<div class="modal-overlay" id="newBidModal" role="dialog" aria-modal="true" aria-label="Submit a new bid">
+  <div class="modal">
+    <div class="modal-header"><h3><i data-lucide="file-plus"></i> Submit a New Bid</h3><button class="icon-btn" onclick="closeModal('newBidModal')" aria-label="Close"><i data-lucide="x"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label class="form-label">Project Name</label><input class="form-input" type="text" id="bidProjectName" placeholder="Enter project name"></div>
+      <div class="form-group"><label class="form-label">Client</label><input class="form-input" type="text" id="bidClient" placeholder="Client or company name"></div>
+      <div class="form-group"><label class="form-label">Bid Amount ($)</label><input class="form-input" type="number" id="bidAmount" placeholder="25000"></div>
+      <div class="form-group"><label class="form-label">Proposal Summary</label><textarea class="form-input" placeholder="Brief description of your approach and deliverables…"></textarea></div>
+      <div class="form-group"><label class="form-label">Timeline</label><select class="form-input"><option>1 – 2 weeks</option><option>2 – 4 weeks</option><option>1 – 2 months</option><option>2 – 3 months</option><option>3 – 6 months</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('newBidModal')">Cancel</button><button class="btn btn-secondary" onclick="saveBidDraft()">Save Draft</button><button class="btn btn-primary" onclick="submitBid()">Submit Bid</button></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════
+const projects = [
+  { title:"SaaS Dashboard UI/UX Redesign", client:"CloudMetrics", budget:"$35K – $50K", budgetNum:42500, desc:"Complete redesign of analytics dashboard for a B2B SaaS platform. Focus on data visualization, user workflows, and responsive design.", deadline:"2026-04-02", bids:8, tags:["UI/UX","SaaS","React"], match:94, cat:"blue", cats:["Web","Design"] },
+  { title:"AI-Powered Inventory System", client:"RetailPro Solutions", budget:"$60K – $80K", budgetNum:70000, desc:"Build a machine learning-driven inventory management platform with demand forecasting and automated reorder capabilities.", deadline:"2026-04-15", bids:5, tags:["AI/ML","Full-Stack","Python"], match:89, cat:"green", cats:["AI"] },
+  { title:"Healthcare Patient Portal", client:"MedTech Solutions", budget:"$40K – $55K", budgetNum:47500, desc:"HIPAA-compliant patient portal with appointment scheduling, telehealth integration, and medical record access.", deadline:"2026-03-28", bids:12, tags:["Healthcare","Security","React"], match:85, cat:"orange", cats:["Health","Web"] },
+  { title:"Real Estate Listing Platform", client:"PropVista Inc.", budget:"$25K – $35K", budgetNum:30000, desc:"Modern property listing app with virtual tour integration, neighborhood analytics, and mortgage calculator.", deadline:"2026-04-10", bids:15, tags:["Web App","Maps API","Node.js"], match:82, cat:"blue", cats:["Web"] },
+  { title:"Fintech Mobile App", client:"PayStream", budget:"$70K – $95K", budgetNum:82500, desc:"Cross-platform mobile banking app with biometric auth, instant transfers, and spending analytics dashboard.", deadline:"2026-05-01", bids:6, tags:["Mobile","Flutter","Fintech"], match:91, cat:"green", cats:["Mobile"] },
+  { title:"E-Learning Platform Overhaul", client:"EduForge", budget:"$30K – $45K", budgetNum:37500, desc:"Modernize an existing LMS with video streaming, live collaboration, AI-powered quiz generation, and progress tracking.", deadline:"2026-04-20", bids:9, tags:["EdTech","Video","Vue.js"], match:78, cat:"orange", cats:["Web"] },
+];
+const bids = [
+  { project:"E-Commerce Platform Redesign", client:"TechCorp Inc.", amount:32500, status:"review", date:"Mar 8, 2026", icon:"code", color:"primary" },
+  { project:"Brand Identity System", client:"Quantum Dynamics", amount:18000, status:"won", date:"Mar 5, 2026", icon:"palette", color:"success" },
+  { project:"Mobile App Development", client:"FinanceFlow", amount:55000, status:"submitted", date:"Mar 3, 2026", icon:"smartphone", color:"accent" },
+  { project:"Cloud Migration Strategy", client:"DataWorks LLC", amount:41000, status:"lost", date:"Feb 28, 2026", icon:"server", color:"danger" },
+  { project:"API Integration Suite", client:"ConnectHub", amount:27500, status:"submitted", date:"Feb 25, 2026", icon:"plug", color:"primary" },
+  { project:"Data Analytics Dashboard", client:"InsightCo", amount:38000, status:"draft", date:"Feb 20, 2026", icon:"bar-chart-3", color:"accent" },
+  { project:"Customer Portal Redesign", client:"ServiceMax", amount:22000, status:"won", date:"Feb 18, 2026", icon:"users", color:"success" },
+  { project:"IoT Fleet Management", client:"TrackFleet", amount:65000, status:"review", date:"Feb 12, 2026", icon:"truck", color:"primary" },
+];
+const contracts = [
+  { name:"Brand Identity System", client:"Quantum Dynamics", amount:18000, status:"active", start:"2026-03-06", end:"2026-05-06", dotColor:"var(--success)" },
+  { name:"Customer Portal Redesign", client:"ServiceMax", amount:22000, status:"active", start:"2026-02-20", end:"2026-04-20", dotColor:"var(--success)" },
+  { name:"E-Commerce Platform Redesign", client:"TechCorp Inc.", amount:32500, status:"pending", start:"", end:"", dotColor:"var(--accent)" },
+  { name:"Supply Chain Platform", client:"LogiChain", amount:48000, status:"active", start:"2026-01-15", end:"2026-06-15", dotColor:"var(--success)" },
+  { name:"Marketing Automation Tool", client:"GrowthLab", amount:35000, status:"expiring", start:"2025-10-01", end:"2026-03-31", dotColor:"var(--danger)" },
+  { name:"CRM Integration", client:"SalesForward", amount:15000, status:"completed", start:"2025-11-01", end:"2026-01-31", dotColor:"var(--text-tertiary)" },
+  { name:"Mobile Banking App Phase 1", client:"PayStream", amount:42000, status:"active", start:"2026-02-01", end:"2026-07-01", dotColor:"var(--success)" },
+];
+const calEvents = {
+  "2026-03-05":[{text:"Brand Identity kickoff",cls:"blue"}],
+  "2026-03-10":[{text:"TechCorp revision call",cls:"orange"}],
+  "2026-03-11":[{text:"Bid deadline: MedTech",cls:"orange"},{text:"Team sync",cls:"blue"}],
+  "2026-03-14":[{text:"FinanceFlow demo",cls:"green"}],
+  "2026-03-18":[{text:"Proposal review",cls:"blue"}],
+  "2026-03-20":[{text:"Contract renewal: GrowthLab",cls:"orange"}],
+  "2026-03-25":[{text:"Quarterly report",cls:"blue"}],
+  "2026-03-28":[{text:"MedTech bid deadline",cls:"orange"}],
+  "2026-03-31":[{text:"GrowthLab contract expires",cls:"orange"}],
+  "2026-04-02":[{text:"CloudMetrics deadline",cls:"orange"}],
+  "2026-04-10":[{text:"PropVista deadline",cls:"green"}],
+};
+const notifications = [
+  { text:'<strong>Brand Identity System</strong> — bid accepted! Contract ready.', time:'2 hours ago', dot:'var(--success)' },
+  { text:'New project match: <strong>SaaS Dashboard UI</strong> — 92% fit.', time:'5 hours ago', dot:'var(--primary)' },
+  { text:'<strong>E-Commerce Platform</strong> client requested revision.', time:'Yesterday', dot:'var(--accent)' },
+  { text:'Contract with <strong>MedTech Solutions</strong> expires in 14 days.', time:'Yesterday', dot:'var(--danger)' },
+  { text:'AI generated 3 proposal drafts for review.', time:'2 days ago', dot:'var(--primary)' },
+  { text:'Payment received: <strong>$12,500</strong> from Quantum Dynamics.', time:'3 days ago', dot:'var(--success)' },
+];
+
+// ══════════════════════════════════════════════
+// SAFE LUCIDE WRAPPER — resilient to CDN failure
+// ══════════════════════════════════════════════
+function safeCreateIcons() {
+  try { if (typeof lucide !== 'undefined' && lucide.createIcons) lucide.createIcons(); }
+  catch(e) { console.warn('Lucide icons unavailable:', e.message); }
+}
+function renderIcons(root) {
+  try {
+    if (typeof lucide === 'undefined') return;
+    if (root) {
+      const icons = root.querySelectorAll('[data-lucide]');
+      icons.forEach(el => {
+        const name = el.getAttribute('data-lucide');
+        if (lucide.icons && lucide.icons[name]) {
+          const [tag, attrs, children] = lucide.icons[name];
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          Object.entries(attrs).forEach(([k,v]) => svg.setAttribute(k,v));
+          if (el.style.cssText) svg.style.cssText = el.style.cssText;
+          if (el.className) svg.setAttribute('class', el.className);
+          svg.innerHTML = children.map(([t,a]) => {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', t);
+            Object.entries(a).forEach(([k,v]) => c.setAttribute(k,v));
+            return c.outerHTML;
+          }).join('');
+          el.replaceWith(svg);
+        }
+      });
+    } else {
+      safeCreateIcons();
+    }
+  } catch(e) { console.warn('renderIcons error:', e.message); }
+}
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function navigateTo(page) {
+  const el = document.getElementById('page-' + page);
+  if (!el) { console.warn('navigateTo: unknown page "' + page + '"'); return; }
+  document.querySelectorAll('.page').forEach(p => { p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item[data-page]').forEach(n => { n.classList.remove('active'); n.removeAttribute('aria-current'); });
+  void el.offsetWidth; // force reflow for animation
+  el.classList.add('active');
+  const navBtn = document.querySelector('.nav-item[data-page="'+page+'"]');
+  if (navBtn) { navBtn.classList.add('active'); navBtn.setAttribute('aria-current','page'); }
+  document.getElementById('pageTitle').textContent = {dashboard:'Dashboard',find:'Find Projects',bids:'My Bids',contracts:'Contracts',calendar:'Calendar'}[page] || page;
+  closeSidebar();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ══════════════════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════════════════
+function toggleSidebar() { document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('show'); }
+function closeSidebar() { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
+
+// ══════════════════════════════════════════════
+// MODALS (visibility-based, no display toggling)
+// ══════════════════════════════════════════════
+function openModal(id) {
+  const el = document.getElementById(id);
+  if (!el) { console.warn('openModal: element "' + id + '" not found'); return; }
+  el.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  // Focus first input
+  const first = el.querySelector('input, textarea, select');
+  if (first) setTimeout(() => first.focus(), 100);
+}
+function closeModal(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+// ══════════════════════════════════════════════
+// TOASTS
+// ══════════════════════════════════════════════
+function showToast(message, type) {
+  type = type || 'info';
+  const container = document.getElementById('toastContainer');
+  const iconMap = { success:'check-circle', error:'alert-circle', info:'info' };
+  const toast = document.createElement('div');
+  toast.className = 'toast ' + type;
+  // Use inline SVG for reliability instead of data-lucide
+  toast.innerHTML = '<span>' + message + '</span>';
+  container.appendChild(toast);
+  // Also announce to screen readers
+  document.getElementById('ariaLive').textContent = message;
+  setTimeout(() => { if (toast.parentNode) toast.remove(); }, 4200);
+}
+
+// ══════════════════════════════════════════════
+// NOTIFICATION PANEL
+// ══════════════════════════════════════════════
+function toggleNotifPanel() {
+  const panel = document.getElementById('notifPanel');
+  const btn = document.getElementById('notifBtn');
+  const isOpen = panel.classList.toggle('show');
+  btn.setAttribute('aria-expanded', isOpen);
+  if (isOpen) setTimeout(() => document.addEventListener('click', closeNotifOnOutside), 0);
+}
+function closeNotifOnOutside(e) {
+  const panel = document.getElementById('notifPanel');
+  const btn = document.getElementById('notifBtn');
+  if (!panel.contains(e.target) && !btn.contains(e.target)) {
+    panel.classList.remove('show');
+    btn.setAttribute('aria-expanded','false');
+    document.removeEventListener('click', closeNotifOnOutside);
+  }
+}
+function renderNotifPanel() {
+  document.getElementById('notifList').innerHTML = notifications.map(n =>
+    '<div class="notif-item"><div class="notif-item-dot" style="background:'+n.dot+';"></div><div><div class="notif-item-text">'+n.text+'</div><div class="notif-item-time">'+n.time+'</div></div></div>'
+  ).join('');
+}
+function clearNotifs() {
+  document.getElementById('notifDot').style.display = 'none';
+  document.getElementById('notifPanel').classList.remove('show');
+  document.getElementById('notifBtn').setAttribute('aria-expanded','false');
+  showToast('All notifications marked as read.','success');
+}
+
+// ══════════════════════════════════════════════
+// SEARCH — real debounced search with dropdown results
+// ══════════════════════════════════════════════
+let searchTimeout;
+function handleSearch(q) {
+  clearTimeout(searchTimeout);
+  const dropdown = document.getElementById('searchDropdown');
+  const input = document.getElementById('globalSearch');
+  if (!q || !q.trim()) { dropdown.classList.remove('show'); input.setAttribute('aria-expanded','false'); return; }
+  searchTimeout = setTimeout(() => {
+    const lower = q.toLowerCase();
+    let html = '';
+    // Search projects
+    const pResults = projects.filter(p => p.title.toLowerCase().includes(lower) || p.client.toLowerCase().includes(lower) || p.tags.some(t => t.toLowerCase().includes(lower)));
+    if (pResults.length) {
+      html += '<div class="search-section-label">Projects</div>';
+      html += pResults.map(p => '<div class="search-result" onclick="navigateTo(\'find\');closeSearchDropdown();" role="option"><div class="search-result-icon" style="background:var(--primary-light);color:var(--primary);"><i data-lucide="briefcase"></i></div><div class="search-result-title">'+p.title+'</div><div class="search-result-sub">'+p.client+'</div></div>').join('');
+    }
+    // Search bids
+    const bResults = bids.filter(b => b.project.toLowerCase().includes(lower) || b.client.toLowerCase().includes(lower));
+    if (bResults.length) {
+      html += '<div class="search-section-label">Bids</div>';
+      html += bResults.map((b,i) => '<div class="search-result" onclick="navigateTo(\'bids\');openBidDetail('+bids.indexOf(b)+');closeSearchDropdown();" role="option"><div class="search-result-icon" style="background:var(--success-light);color:var(--success);"><i data-lucide="file-text"></i></div><div class="search-result-title">'+b.project+'</div><div class="search-result-sub">$'+b.amount.toLocaleString()+'</div></div>').join('');
+    }
+    // Search contracts
+    const cResults = contracts.filter(c => c.name.toLowerCase().includes(lower) || c.client.toLowerCase().includes(lower));
+    if (cResults.length) {
+      html += '<div class="search-section-label">Contracts</div>';
+      html += cResults.map(c => '<div class="search-result" onclick="navigateTo(\'contracts\');closeSearchDropdown();" role="option"><div class="search-result-icon" style="background:var(--accent-light);color:#B45309;"><i data-lucide="shield-check"></i></div><div class="search-result-title">'+c.name+'</div><div class="search-result-sub">'+c.client+'</div></div>').join('');
+    }
+    if (!html) html = '<div class="search-empty">No results for "'+q.replace(/</g,'&lt;')+'"</div>';
+    dropdown.innerHTML = html;
+    dropdown.classList.add('show');
+    input.setAttribute('aria-expanded','true');
+    safeCreateIcons();
+  }, 150);
+}
+function closeSearchDropdown() {
+  document.getElementById('searchDropdown').classList.remove('show');
+  document.getElementById('globalSearch').setAttribute('aria-expanded','false');
+  document.getElementById('globalSearch').value = '';
+}
+
+// ══════════════════════════════════════════════
+// RENDER HELPERS
+// ══════════════════════════════════════════════
+const statusMap = { submitted:['Submitted','tag-blue'], review:['Under Review','tag-orange'], won:['Won','tag-green'], lost:['Lost','tag-red'], draft:['Draft','tag-gray'] };
+const colorMap = { primary:['var(--primary-light)','var(--primary)'], success:['var(--success-light)','var(--success)'], accent:['var(--accent-light)','#B45309'], danger:['var(--danger-light)','var(--danger)'] };
+
+// ══════════════════════════════════════════════
+// DASHBOARD BIDS
+// ══════════════════════════════════════════════
+function renderDashBids() {
+  const tbody = document.getElementById('dashBidsBody');
+  tbody.innerHTML = bids.slice(0,4).map((b,i) => {
+    const [sl,sc] = statusMap[b.status];
+    const [bg,fg] = colorMap[b.color];
+    return '<tr onclick="openBidDetail('+i+')" style="cursor:pointer;" tabindex="0" role="button" aria-label="View '+b.project+'"><td><div class="project-title-cell"><div class="project-icon" style="background:'+bg+';color:'+fg+';"><i data-lucide="'+b.icon+'"></i></div><div><div class="project-name">'+b.project+'</div><div class="project-client">'+b.client+'</div></div></div></td><td class="amount">$'+b.amount.toLocaleString()+'</td><td><span class="tag '+sc+'">'+sl+'</span></td><td style="color:var(--text-tertiary);font-size:0.8rem;">'+b.date+'</td></tr>';
+  }).join('');
+  safeCreateIcons();
+}
+
+// ══════════════════════════════════════════════
+// ACTIVITY FEED
+// ══════════════════════════════════════════════
+let activitiesRead = false;
+function renderActivityFeed() {
+  document.getElementById('activityFeed').innerHTML = notifications.map(n =>
+    '<div class="activity-item'+(activitiesRead?' read':'')+'"><div class="activity-dot" style="background:'+n.dot+';"></div><div><div class="activity-text">'+n.text+'</div><div class="activity-time">'+n.time+'</div></div></div>'
+  ).join('');
+}
+function markAllRead() { activitiesRead = true; renderActivityFeed(); showToast('All activities marked as read.','success'); }
+
+// ══════════════════════════════════════════════
+// FIND PROJECTS
+// ══════════════════════════════════════════════
+function getFilteredProjects() {
+  const catF = document.getElementById('filterCat').value;
+  const budgetF = document.getElementById('filterBudget').value;
+  const sortF = document.getElementById('filterSort').value;
+  let list = [...projects];
+  if (catF) list = list.filter(p => p.cats.includes(catF));
+  if (budgetF === 'low') list = list.filter(p => p.budgetNum < 40000);
+  else if (budgetF === 'mid') list = list.filter(p => p.budgetNum >= 40000 && p.budgetNum < 70000);
+  else if (budgetF === 'high') list = list.filter(p => p.budgetNum >= 70000);
+  if (sortF === 'match') list.sort((a,b) => b.match - a.match);
+  else if (sortF === 'deadline') list.sort((a,b) => parseLocalDate(a.deadline) - parseLocalDate(b.deadline));
+  else if (sortF === 'bids') list.sort((a,b) => a.bids - b.bids);
+  return list;
+}
+function daysUntil(d) { return Math.ceil((parseLocalDate(d) - new Date()) / 86400000); }
+function renderProjects() {
+  const list = getFilteredProjects();
+  const grid = document.getElementById('projectGrid');
+  const empty = document.getElementById('projectsEmpty');
+  document.getElementById('projectCount').textContent = list.length + ' project' + (list.length !== 1 ? 's' : '') + ' found';
+  document.getElementById('projectBadge').textContent = list.length;
+  if (!list.length) { grid.style.display = 'none'; empty.style.display = 'block'; return; }
+  grid.style.display = ''; empty.style.display = 'none';
+  grid.innerHTML = list.map(p => {
+    const mc = p.match >= 90 ? 'var(--success)' : p.match >= 80 ? 'var(--primary)' : 'var(--accent)';
+    const days = daysUntil(p.deadline);
+    const urgCls = days <= 7 ? 'urgent' : days <= 21 ? 'soon' : 'relaxed';
+    const urgLabel = days <= 0 ? 'Expired' : days + 'd left';
+    const fmtD = parseLocalDate(p.deadline).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const safeTitle = p.title.replace(/'/g,"\\'");
+    return '<div class="project-card"><div class="project-card-header"><div class="project-card-title">'+p.title+'</div><div class="project-card-budget">'+p.budget+'</div></div><div class="project-card-desc">'+p.desc+'</div><div class="project-card-meta"><span><i data-lucide="building-2"></i> '+p.client+'</span><span><i data-lucide="clock"></i> '+fmtD+'</span><span><i data-lucide="users"></i> '+p.bids+' bids</span><span class="urgency '+urgCls+'">'+urgLabel+'</span></div><div class="project-card-tags">'+p.tags.map(t => '<span class="tag tag-'+p.cat+'">'+t+'</span>').join('')+'</div><div class="project-card-footer"><div class="match-score"><div class="match-bar"><div class="match-fill" style="width:'+p.match+'%;background:'+mc+';"></div></div><span style="color:'+mc+';">'+p.match+'% match</span></div><button class="btn btn-primary btn-sm" onclick="placeBidFromProject(\''+safeTitle+'\',\''+p.client+'\')">Place Bid</button></div></div>';
+  }).join('');
+  safeCreateIcons();
+}
+function resetProjectFilters() { document.getElementById('filterCat').value = ''; document.getElementById('filterBudget').value = ''; document.getElementById('filterSort').value = 'match'; renderProjects(); }
+function placeBidFromProject(title, client) { document.getElementById('bidProjectName').value = title; document.getElementById('bidClient').value = client; openModal('newBidModal'); }
+
+// ══════════════════════════════════════════════
+// BIDS TABLE
+// ══════════════════════════════════════════════
+function renderBids() {
+  const filter = document.getElementById('bidStatusFilter').value;
+  const tbody = document.getElementById('bidsTableBody');
+  const emptyEl = document.getElementById('bidsEmpty');
+  const card = document.getElementById('bidsCard');
+  const filtered = filter === 'all' ? bids : bids.filter(b => b.status === filter);
+  const totalVal = filtered.reduce((s,b) => s + b.amount, 0);
+  document.getElementById('bidsSummary').innerHTML = '<strong>'+filtered.length+'</strong> bids · <strong>$'+totalVal.toLocaleString()+'</strong> total';
+  if (!filtered.length) { tbody.innerHTML = ''; emptyEl.style.display = 'block'; card.style.display = 'none'; return; }
+  emptyEl.style.display = 'none'; card.style.display = '';
+  tbody.innerHTML = filtered.map(b => {
+    const [sl,sc] = statusMap[b.status];
+    const [bg,fg] = colorMap[b.color];
+    const idx = bids.indexOf(b);
+    return '<tr><td><div class="project-title-cell"><div class="project-icon" style="background:'+bg+';color:'+fg+';"><i data-lucide="'+b.icon+'"></i></div><div class="project-name">'+b.project+'</div></div></td><td style="color:var(--text-secondary);">'+b.client+'</td><td class="amount">$'+b.amount.toLocaleString()+'</td><td><span class="tag '+sc+'">'+sl+'</span></td><td style="color:var(--text-tertiary);font-size:0.8rem;">'+b.date+'</td><td><button class="btn btn-ghost btn-sm" onclick="openBidDetail('+idx+')">View →</button></td></tr>';
+  }).join('');
+  safeCreateIcons();
+}
+
+// ══════════════════════════════════════════════
+// BID DETAIL SLIDE-OVER
+// ══════════════════════════════════════════════
+function openBidDetail(idx) {
+  const b = bids[idx]; if (!b) return;
+  const sMap = { submitted:'Submitted', review:'Under Review', won:'Won', lost:'Lost', draft:'Draft' };
+  document.getElementById('slideTitle').textContent = b.project;
+  document.getElementById('slideBody').innerHTML =
+    '<div class="slideover-section"><h4>Bid Information</h4><div class="slideover-row"><span class="label">Client</span><span class="value">'+b.client+'</span></div><div class="slideover-row"><span class="label">Bid Amount</span><span class="value" style="color:var(--primary);">$'+b.amount.toLocaleString()+'</span></div><div class="slideover-row"><span class="label">Status</span><span class="value">'+sMap[b.status]+'</span></div><div class="slideover-row"><span class="label">Submitted</span><span class="value">'+b.date+'</span></div></div><div class="slideover-section"><h4>Timeline</h4><div class="slideover-row"><span class="label">Proposal sent</span><span class="value">'+b.date+'</span></div><div class="slideover-row"><span class="label">Expected decision</span><span class="value">~2 weeks</span></div></div><div class="slideover-section"><h4>Notes</h4><textarea class="form-input" placeholder="Add notes about this bid…" style="min-height:100px;"></textarea></div>';
+  document.getElementById('slideOverlay').classList.add('show');
+  document.getElementById('slideOver').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeSlideOver() {
+  document.getElementById('slideOverlay').classList.remove('show');
+  document.getElementById('slideOver').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+// ══════════════════════════════════════════════
+// NEW BID ACTIONS
+// ══════════════════════════════════════════════
+function submitBid() {
+  const name = document.getElementById('bidProjectName').value.trim();
+  if (!name) { showToast('Please enter a project name.','error'); return; }
+  closeModal('newBidModal');
+  showToast('Bid for "'+name+'" submitted successfully!','success');
+  document.getElementById('bidProjectName').value = '';
+  document.getElementById('bidClient').value = '';
+  document.getElementById('bidAmount').value = '';
+}
+function saveBidDraft() {
+  const name = document.getElementById('bidProjectName').value.trim();
+  if (!name) { showToast('Please enter a project name.','error'); return; }
+  closeModal('newBidModal');
+  showToast('Draft saved for "'+name+'".','info');
+}
+
+// ══════════════════════════════════════════════
+// AI PROPOSAL (simulated)
+// ══════════════════════════════════════════════
+const aiFormHTML = document.getElementById('aiModalBody').innerHTML;
+const aiFooterHTML = document.getElementById('aiModalFooter').innerHTML;
+function generateAIProposal() {
+  const body = document.getElementById('aiModalBody');
+  const footer = document.getElementById('aiModalFooter');
+  body.innerHTML = '<div class="ai-generating"><div class="ai-dots"><span></span><span></span><span></span></div> Generating your proposal…</div>';
+  footer.innerHTML = '';
+  setTimeout(() => {
+    body.innerHTML = '<div style="padding:4px 0;"><div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;"><div style="width:32px;height:32px;background:var(--success-light);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--success);"><i data-lucide="check-circle"></i></div><div><strong style="color:var(--success);">Proposal Generated!</strong><br><span style="font-size:0.8rem;color:var(--text-secondary);">AI-optimized for competitive positioning.</span></div></div><div style="background:var(--bg);border-radius:var(--radius);padding:16px;font-size:0.85rem;line-height:1.7;color:var(--text-secondary);border:1px solid var(--border);"><strong style="color:var(--text);">Executive Summary:</strong> We bring 5+ years of experience delivering enterprise-grade solutions with a proven track record of on-time delivery. Our approach combines agile methodology with deep domain expertise…<br><br><strong style="color:var(--text);">Key Differentiators:</strong> Dedicated project manager, weekly progress demos, 90-day post-launch support included, and scalable architecture designed for growth.</div></div>';
+    footer.innerHTML = '<button class="btn btn-ghost" onclick="closeModal(\'aiModal\');resetAiModal();">Close</button><button class="btn btn-secondary" onclick="showToast(\'Copied to clipboard!\',\'success\')"><i data-lucide="copy"></i> Copy</button><button class="btn btn-primary" onclick="closeModal(\'aiModal\');resetAiModal();showToast(\'Proposal applied to new bid!\',\'success\');openModal(\'newBidModal\');"><i data-lucide="file-plus"></i> Use in Bid</button>';
+    safeCreateIcons();
+  }, 2500);
+}
+function resetAiModal() {
+  setTimeout(() => {
+    document.getElementById('aiModalBody').innerHTML = aiFormHTML;
+    document.getElementById('aiModalFooter').innerHTML = aiFooterHTML;
+    safeCreateIcons();
+  }, 300);
+}
+
+// ══════════════════════════════════════════════
+// CONTRACTS
+// ══════════════════════════════════════════════
+// Parse YYYY-MM-DD as local date (not UTC) to avoid timezone offset issues
+function parseLocalDate(d) {
+  if (!d) return null;
+  const parts = String(d).split('-');
+  return parts.length === 3 ? new Date(+parts[0], +parts[1]-1, +parts[2]) : new Date(d);
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  return parseLocalDate(d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+function contractProgress(start, end) {
+  if (!start || !end) return { pct: 0, label: 'Pending' };
+  const s = parseLocalDate(start), e = parseLocalDate(end), now = new Date();
+  const total = e - s, elapsed = now - s;
+  const pct = Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
+  const daysLeft = Math.max(0, Math.ceil((e - now) / 86400000));
+  return { pct, label: daysLeft > 0 ? daysLeft + ' days remaining' : 'Complete' };
+}
+function renderContracts() {
+  const filter = document.getElementById('contractFilter').value;
+  const list = document.getElementById('contractList');
+  const emptyEl = document.getElementById('contractsEmpty');
+  const filtered = filter === 'all' ? contracts : contracts.filter(c => c.status === filter);
+  const total = filtered.reduce((s,c) => s + c.amount, 0);
+  document.getElementById('contractTotal').textContent = '$' + total.toLocaleString();
+  const statusLabels = { active:['Active','tag-green'], pending:['Pending Signature','tag-orange'], expiring:['Expiring Soon','tag-red'], completed:['Completed','tag-gray'] };
+  if (!filtered.length) { list.innerHTML = ''; emptyEl.style.display = 'block'; return; }
+  emptyEl.style.display = 'none';
+  list.innerHTML = filtered.map(c => {
+    const [label,cls] = statusLabels[c.status];
+    const prog = contractProgress(c.start, c.end);
+    const pc = prog.pct > 85 ? 'var(--danger)' : prog.pct > 60 ? 'var(--accent)' : 'var(--success)';
+    return '<div class="contract-item"><div class="contract-status-dot" style="background:'+c.dotColor+';"></div><div class="contract-info"><div class="contract-name">'+c.name+'</div><div class="contract-detail">'+c.client+' · <span class="tag '+cls+'" style="font-size:0.7rem;">'+label+'</span></div>'+(c.start ? '<div class="contract-progress"><div class="contract-progress-bar"><div class="contract-progress-fill" style="width:'+prog.pct+'%;background:'+pc+';"></div></div><div class="contract-progress-label">'+prog.pct+'% elapsed · '+prog.label+'</div></div>' : '')+'</div><div class="contract-right"><div class="contract-amount">$'+c.amount.toLocaleString()+'</div><div class="contract-date">'+fmtDate(c.start)+' → '+fmtDate(c.end)+'</div></div><button class="btn btn-ghost btn-sm" onclick="showToast(\'Opening contract details…\',\'info\')" aria-label="Open '+c.name+'"><i data-lucide="external-link" style="width:14px;height:14px;"></i></button></div>';
+  }).join('');
+  safeCreateIcons();
+}
+
+// ══════════════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════════════
+let calDate = new Date(2026, 2, 1);
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+function renderCalendar() {
+  const grid = document.getElementById('calendarGrid');
+  const year = calDate.getFullYear(), month = calDate.getMonth();
+  document.getElementById('calMonthYear').textContent = monthNames[month] + ' ' + year;
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrev = new Date(year, month, 0).getDate();
+  const today = new Date();
+  const todayStr = today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => '<div class="cal-header">'+d+'</div>').join('');
+  for (let i = firstDay - 1; i >= 0; i--)
+    html += '<div class="cal-day other-month"><span class="cal-num">'+(daysInPrev - i)+'</span></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = year+'-'+String(month+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const isToday = ds === todayStr;
+    const events = calEvents[ds] || [];
+    const evtHtml = events.map(e => '<div class="cal-event '+e.cls+'" title="'+e.text+'">'+e.text+'</div>').join('');
+    const clickAttr = events.length ? ' onclick="showToast(\''+events.map(e => e.text).join(', ').replace(/'/g,"\\'")+'\',\'info\')" style="cursor:pointer;"' : '';
+    html += '<div class="cal-day'+(isToday?' today':'')+'"'+clickAttr+'><span class="cal-num">'+d+'</span>'+evtHtml+'</div>';
+  }
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - (totalCells % 7)) % 7;
+  for (let i = 1; i <= remaining; i++)
+    html += '<div class="cal-day other-month"><span class="cal-num">'+i+'</span></div>';
+  grid.innerHTML = html;
+  renderUpcomingEvents();
+}
+function renderUpcomingEvents() {
+  const container = document.getElementById('calUpcoming');
+  const today = new Date();
+  const upcoming = Object.entries(calEvents).filter(([d]) => parseLocalDate(d) >= today).sort(([a],[b]) => parseLocalDate(a) - parseLocalDate(b)).slice(0,6);
+  const dotColors = { blue:'var(--primary)', orange:'var(--accent)', green:'var(--success)' };
+  container.innerHTML = '<div class="cal-upcoming-title">Upcoming Events</div>' +
+    upcoming.map(([date, events]) => events.map(e =>
+      '<div class="cal-upcoming-item"><div class="cal-upcoming-dot" style="background:'+(dotColors[e.cls]||'var(--text-tertiary)')+';"></div><div class="cal-upcoming-text">'+e.text+'</div><div class="cal-upcoming-date">'+parseLocalDate(date).toLocaleDateString('en-US',{month:'short',day:'numeric'})+'</div></div>'
+    ).join('')).join('');
+}
+function changeMonth(dir) { calDate.setMonth(calDate.getMonth() + dir); renderCalendar(); }
+function goToday() { calDate = new Date(); calDate.setDate(1); renderCalendar(); }
+
+// ══════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ══════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-overlay.show').forEach(m => m.classList.remove('show'));
+    closeSlideOver();
+    document.getElementById('notifPanel').classList.remove('show');
+    document.getElementById('notifBtn').setAttribute('aria-expanded','false');
+    closeSearchDropdown();
+    document.body.style.overflow = '';
+  }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    e.preventDefault();
+    const s = document.getElementById('globalSearch');
+    if (s) { s.focus(); s.select(); }
+  }
+});
+// Close modals on overlay click
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('modal-overlay') && e.target.classList.contains('show')) {
+    e.target.classList.remove('show');
+    document.body.style.overflow = '';
+  }
+});
+// Close search on outside click
+document.addEventListener('click', e => {
+  const search = document.querySelector('.topbar-search');
+  if (search && !search.contains(e.target)) closeSearchDropdown();
+});
+
+// ══════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  safeCreateIcons();
+  renderDashBids();
+  renderActivityFeed();
+  renderProjects();
+  renderBids();
+  renderContracts();
+  renderCalendar();
+  renderNotifPanel();
+});
+</script>
+</body>
+</html>

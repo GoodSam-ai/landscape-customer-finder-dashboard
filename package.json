@@ -1,0 +1,37 @@
+{
+  "name": "workbids-pro",
+  "version": "2.0.0",
+  "description": "WorkBids Pro - Public construction bid platform with Supabase auth and Stripe payments",
+  "private": true,
+  "engines": {
+    "node": "20.x"
+  },
+  "scripts": {
+    "dev": "npm run setup:env && node scripts/local-dev-server.js",
+    "start": "node scripts/local-dev-server.js",
+    "setup:env": "test -f .env.local || cp .env.example .env.local",
+    "test": "npm run test:smoke && npm run test:supabase && npm run test:stripe && npm run test:webhook",
+    "test:smoke": "node test/test-smoke.js",
+    "test:supabase": "node test/test-supabase.js",
+    "test:stripe": "node test/test-stripe.js",
+    "test:webhook": "node test/test-webhooks.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.38.4",
+    "stripe": "^14.0.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  },
+  "keywords": [
+    "construction",
+    "bids",
+    "marketplace",
+    "supabase",
+    "stripe",
+    "vercel"
+  ],
+  "author": "Douglas Liles",
+  "license": "MIT"
+}
